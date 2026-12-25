@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang='zh-CN'><head><meta charset='utf-8'>
+<meta name='viewport' content='width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no'>
+<title>甜心衣橱 · 3D 主题搭配挑战</title>
+<meta name='theme-color' content='#7d5aa6'>
+<link rel='icon' href='./assets/icon.svg'><link rel='stylesheet' href='./style.css'></head>
+<body>
+<div id='game' class='mode-challenge' aria-label='甜心衣橱 3D 主题搭配挑战'>
+  <header id='topbar'>
+    <div class='brand'><span class='brand-icon'>✦</span><span>甜心衣橱</span></div>
+    <div class='top-actions'>
+      <div id='modeSwitch' role='tablist' aria-label='游戏模式'>
+        <button id='modeChallenge' class='mode active' role='tab' aria-selected='true'>挑战</button>
+        <button id='modeFree' class='mode' role='tab' aria-selected='false'>自由</button>
+      </div>
+      <button id='theme' class='tool' aria-label='切换主题'>🍬 甜心</button>
+      <button id='mute' class='tool' aria-label='声音'>🔊</button>
+    </div>
+  </header>
+
+  <!-- 横版三栏：左衣橱 / 中舞台 / 右妆造台 -->
+  <main id='layout'>
+    <!-- ============ 左侧：衣橱（挂衣杆 + 层板） ============ -->
+    <aside id='closet' class='wardrobe' aria-label='衣橱'>
+      <div class='panel-head'>
+        <span class='panel-title'>🧥 衣橱</span>
+        <span class='panel-hint'>挂一排，挑一件</span>
+      </div>
+      <nav id='closetTabs' role='tablist' aria-label='衣橱分类'></nav>
+      <div id='closetItems' class='rail' aria-label='衣橱单品'></div>
+    </aside>
+
+    <!-- ============ 中间：人物舞台 ============ -->
+    <section id='middle'>
+      <section id='challengePanel' aria-label='当前主题委托'>
+        <div class='challenge-head'>
+          <div class='challenge-title'><span id='levelNo'>01</span><strong id='challengeTitle'>草莓园野餐</strong></div>
+          <span id='targetChip' class='target-chip'>目标 72</span>
+        </div>
+        <p id='challengeStory'></p>
+        <div class='challenge-meta'>
+          <div id='challengeTags' class='tag-row'></div>
+          <div id='paletteRow' class='tag-row'></div>
+        </div>
+        <div id='hintLine' class='hint-line'></div>
+      </section>
+
+      <div id='stage'>
+        <canvas id='scene' aria-label='纸娃娃换装舞台'></canvas>
+        <div id='sceneFallback' hidden>
+          <p>⚠️ 正在加载造型素材…</p>
+          <small>换装与评分仍可正常进行</small>
+        </div>
+        <div id='counter' class='counter'>已搭配 0 次</div>
+        <div id='stageTools' class='stage-tools'>
+          <button id='zoomBtn' class='round-tool' aria-label='妆造台特写'>🔍 妆造</button>
+          <button id='resetView' class='round-tool' aria-label='复位视角'>🎯</button>
+        </div>
+        <div id='dragHint' class='drag-hint'>✨ 妆容页会自动放大脸部</div>
+        <div id='sparkle' aria-hidden='true'></div>
+        <div id='toast' class='toast' role='status'></div>
+      </div>
+
+      <div class='bottom-bar'>
+        <div class='actions'>
+          <button id='submit' class='action primary challenge-only'>提交搭配</button>
+          <button id='hint' class='action challenge-only'>提示</button>
+          <button id='random' class='action primary free-only'>🎲 随机搭配</button>
+          <button id='reset' class='action free-only'>↺ 重置</button>
+          <button id='save' class='tool save-btn' aria-label='保存造型'>📷</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 右侧：妆造台 ============ -->
+    <aside id='vanity' class='wardrobe' aria-label='妆造台'>
+      <div class='panel-head'>
+        <span class='panel-title'>💄 妆造台</span>
+        <span class='panel-hint'>描眉点唇换发型</span>
+      </div>
+      <nav id='vanityTabs' role='tablist' aria-label='妆造分类'></nav>
+      <div id='vanityItems' class='drawer' aria-label='妆造选项'></div>
+    </aside>
+  </main>
+
+  <p id='hud' aria-live='off'></p>
+
+  <div id='resultOverlay' class='overlay' hidden>
+    <div class='result-card' role='dialog' aria-modal='true' aria-labelledby='resultTitle'>
+      <div id='resultShotWrap' class='result-shot-wrap'><div id='resultShotDom' class='result-shot-dom'></div></div>
+      <div id='resultManifest' class='result-manifest' hidden></div>
+      <div id='resultStars' class='stars'></div>
+      <h2 id='resultTitle'>搭配完成</h2>
+      <div id='resultScore' class='result-score'></div>
+      <div id='resultBreakdown' class='breakdown'></div>
+      <p id='resultNote' class='result-note'></p>
+      <div class='result-actions'>
+        <button id='retry' class='action'>再试一次</button>
+        <button id='next' class='action primary' hidden>下一关</button>
+        <button id='closeResult' class='action'>关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <section id='card'>
+    <img id='cardBg' class='card-bg' src='./assets/closet-scene.webp' alt=''>
+    <div class='card-veil' aria-hidden='true'></div>
+    <img id='cardHero' class='card-hero' src='./assets/hero-avatar-cutout.webp' alt='甜心衣橱主角立绘'>
+    <div class='card-content'>
+      <div class='card-badge'>✦</div>
+      <p class='eyebrow'>3D 动漫换装 · 主题搭配挑战</p>
+      <h1 id='card-title'>甜心衣橱</h1>
+      <p id='card-sub'>读懂委托里的线索，为她挑好服装与妆容</p>
+      <button id='start'>开始挑战</button>
+    </div>
+    <p class='card-foot'>6 个主题委托 · 28 款 3D 造型 · 11 组妆造（色彩 / 五官 / 表情）· 隐藏属性推理</p>
+  </section>
+</div>
+<script type='module' src='./client.js'></script>
+</body></html>

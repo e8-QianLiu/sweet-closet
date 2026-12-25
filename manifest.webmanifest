@@ -1,0 +1,15 @@
+{
+  "name": "甜心衣橱 · 3D 主题搭配挑战",
+  "short_name": "甜心衣橱",
+  "description": "读懂委托里的线索，为她挑好服装与妆容",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#fdf1f8",
+  "theme_color": "#7d5aa6",
+  "lang": "zh-CN",
+  "icons": [
+    { "src": "./assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
