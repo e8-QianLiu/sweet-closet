@@ -31,7 +31,7 @@ const THEMES = {
   dusk:  { accent: '#6f63c9', accent2: '#b9a3ef', ink: '#3b3266', label: '🌙 暮光' },
   cream: { accent: '#cf8a44', accent2: '#f6d3a0', ink: '#6a4820', label: '🍮 奶油' },
 };
-const GLYPH = { hair: '💇', top: '👚', bottom: '👗', shoes: '👟', accessory: '🎀', makeup: '💄', bg: '🖼️' };
+const GLYPH = { dress: '👗', hair: '💇', top: '👚', bottom: '👖', shoes: '👟', accessory: '🎀', makeup: '💄', bg: '🖼️' };
 const CONFIG = { sparkleCount: 18, toastMs: 1500 };
 const STORE = 'om-sweet-closet-3d-v1';
 const CLIENT_VERSION = 'doll-2';
@@ -43,9 +43,9 @@ let makeupFamily = 'color';
 let makeupGroup = '唇色';
 // 左栏（衣橱）与右栏（妆造台）各自记住自己的分类 —— 真实衣橱里两边是一直挂着的，
 // 不会因为你看了右边就把左边的衣服收起来。
-let closetSlot = 'top';
+let closetSlot = 'dress';
 let vanitySlot = 'accessory';
-let activeSlot = 'hair';
+let activeSlot = 'dress';
 let theme = 'sweet';
 let mode = 'challenge';
 let challengeIndex = 0;
@@ -69,7 +69,16 @@ const challenge = () => CHALLENGES[Math.min(challengeIndex, CHALLENGES.length - 
 function load() {
   try {
     const raw = JSON.parse(localStorage.getItem(STORE) || '{}');
-    if (raw.selection) for (const k of Object.keys(CATALOG)) if (raw.selection[k] && CATALOG[k][raw.selection[k]]) selection[k] = raw.selection[k];
+    if (raw.selection) {
+      for (const k of Object.keys(CATALOG)) {
+        if (k === 'dress') {
+          if (raw.selection.dress === null) selection.dress = null;
+          else if (raw.selection.dress && CATALOG.dress[raw.selection.dress]) selection.dress = raw.selection.dress;
+        } else if (raw.selection[k] && CATALOG[k][raw.selection[k]]) {
+          selection[k] = raw.selection[k];
+        }
+      }
+    }
     if (raw.makeup) for (const g of Object.keys(MAKEUP)) {
       const def = MAKEUP[g];
       if (raw.makeup[g] && def.options.some((o) => o.id === raw.makeup[g])) makeup[g] = raw.makeup[g];
@@ -117,7 +126,7 @@ function specOf(key) {
 function syncDoll() {
   if (!doll) return;
   doll.setSelection({
-    hair: selection.hair, top: selection.top, bottom: selection.bottom,
+    dress: selection.dress, hair: selection.hair, top: selection.top, bottom: selection.bottom,
     shoes: selection.shoes, accessory: selection.accessory,
   });
   doll.setBackground(specOf('bg'));
@@ -227,12 +236,19 @@ function paintPanel(host, slot) {
 
   for (const [id, item] of Object.entries(CATALOG[slot])) {
     const b = document.createElement('button');
-    b.className = 'garment' + (selection[slot] === id ? ' chosen' : '') + (hintPick === id ? ' hint' : '');
+    const isChosen = slot === 'dress'
+      ? selection.dress === id
+      : (slot === 'top' || slot === 'bottom')
+        ? (!selection.dress && selection[slot] === id)
+        : selection[slot] === id;
+    b.className = 'garment' + (isChosen ? ' chosen' : '') + (hintPick === id ? ' hint' : '');
     b.dataset.id = id;
     b.setAttribute('aria-label', `${slot}：${item.label}`);
     const swatch = item.spec.color || (item.spec.sky && item.spec.sky[0]) || COLOR_HEX[item.colorKey] || '#ffb3c8';
     b.style.setProperty('--chip', swatch);
-    const tagText = item.tags.slice(0, 2).map((t) => TAGS[t] || t).join(' · ');
+    const tagText = slot === 'dress' && item.spec.style
+      ? `${item.spec.style} · ${TAGS[item.tags[0]] || item.tags[0]}`
+      : item.tags.slice(0, 2).map((t) => TAGS[t] || t).join(' · ');
     const img = document.createElement('img');
     img.src = thumbFor(slot, id);
     img.alt = item.label;
@@ -344,9 +360,31 @@ function updateHud() { el.counter.textContent = `已搭配 ${outfits} 次`; }
 
 // ---------- actions ----------
 function wear(slot, id) {
+  if (slot === 'dress' && (id === null || id === 'none')) {
+    if (!selection.dress) { audio.tab(); return true; }
+    selection.dress = null; outfits++; hintPick = null;
+    syncDoll(); paintItems(); updateHud(); save();
+    audio.tab(); toast('已脱下套装，恢复上下装搭配');
+    return true;
+  }
   if (!CATALOG[slot] || !CATALOG[slot][id]) return false;
-  if (selection[slot] === id) { audio.tab(); return true; }
-  selection[slot] = id; outfits++; hintPick = null;
+  if (slot === 'dress') {
+    if (selection.dress === id) {
+      selection.dress = null; outfits++; hintPick = null;
+      syncDoll(); paintItems(); updateHud(); save();
+      audio.tab(); toast('已脱下套装，恢复上下装搭配');
+      return true;
+    }
+    selection.dress = id;
+  } else if (slot === 'top' || slot === 'bottom') {
+    if (!selection.dress && selection[slot] === id) { audio.tab(); return true; }
+    selection.dress = null;
+    selection[slot] = id;
+  } else {
+    if (selection[slot] === id) { audio.tab(); return true; }
+    selection[slot] = id;
+  }
+  outfits++; hintPick = null;
   syncDoll(); paintItems(); updateHud(); save();
   popSparkles(); audio.dress();
   return true;
@@ -355,12 +393,18 @@ function applyMakeup(group, id) {
   const def = MAKEUP[group];
   const opt = def && def.options.find((o) => o.id === id);
   if (!opt) return false;
-  if (makeup[group] === id && !opt.preset) { audio.tab(); return true; }
+  if (makeup[group] === id && !opt.preset && !(group === '换脸' && id === 'original')) { audio.tab(); return true; }
   let changed = makeup[group] !== id;
   if (opt.preset) {
     // 一键换脸：把预设里的脸型/五官/表情/色号整套换掉
     for (const [g, v] of Object.entries(opt.preset)) {
       if (MAKEUP[g] && MAKEUP[g].options.some((o) => o.id === v) && makeup[g] !== v) { makeup[g] = v; changed = true; }
+    }
+    makeup[group] = id;
+  } else if (group === '换脸' && id === 'original') {
+    const base = { '脸型': 'oval', '眼型': 'round', '眉型': 'soft', '唇型': 'natural', '表情': 'calm' };
+    for (const [g, v] of Object.entries(base)) {
+      if (MAKEUP[g] && makeup[g] !== v) { makeup[g] = v; changed = true; }
     }
     makeup[group] = id;
   } else {
@@ -376,9 +420,17 @@ function applyMakeup(group, id) {
   return true;
 }
 function shuffle() {
+  const useDress = !!(CATALOG.dress && Math.random() < 0.5);
   for (const k of Object.keys(CATALOG)) {
+    if (k === 'dress') continue;
     const keys = Object.keys(CATALOG[k]);
     selection[k] = keys[Math.floor(Math.random() * keys.length)];
+  }
+  if (useDress) {
+    const dk = Object.keys(CATALOG.dress);
+    selection.dress = dk[Math.floor(Math.random() * dk.length)];
+  } else {
+    selection.dress = null;
   }
   for (const g of Object.keys(MAKEUP)) {
     const opts = MAKEUP[g].options;
@@ -519,7 +571,8 @@ function toast(msg) {
 }
 function outfitSummary() {
   const parts = [];
-  for (const k of ['hair', 'top', 'bottom', 'shoes', 'accessory']) {
+  const summarySlots = selection.dress ? ['hair', 'dress', 'shoes', 'accessory'] : ['hair', 'top', 'bottom', 'shoes', 'accessory'];
+  for (const k of summarySlots) {
     const item = CATALOG[k][selection[k]];
     if (item) parts.push(item.label);
   }
@@ -535,7 +588,8 @@ function outfitSummary() {
 // 快照不可用时的替代展示：逐件列出造型与妆容（带色卡），信息量不打折
 function outfitManifestHTML() {
   const rows = [];
-  for (const k of ['hair', 'top', 'bottom', 'shoes', 'accessory']) {
+  const manifestSlots = selection.dress ? ['hair', 'dress', 'shoes', 'accessory'] : ['hair', 'top', 'bottom', 'shoes', 'accessory'];
+  for (const k of manifestSlots) {
     const item = CATALOG[k] && CATALOG[k][selection[k]];
     if (!item) continue;
     const swatch = item.spec.color || (item.spec.sky && item.spec.sky[0]) || COLOR_HEX[item.colorKey] || '#ffb3c8';
@@ -705,7 +759,10 @@ window.__omGame = {
     }
   },
   runSelfTests() {
-    const missing = Object.keys(CATALOG).filter((k) => !selection[k] || !CATALOG[k][selection[k]]).map((k) => k);
+    const missing = Object.keys(CATALOG).filter((k) => {
+      if (k === 'dress') return selection.dress !== null && selection.dress !== undefined && !CATALOG.dress[selection.dress];
+      return !selection[k] || !CATALOG[k][selection[k]];
+    }).map((k) => k);
     const st = doll ? doll.stats() : null;
     const sceneOk = !!(doll && doll.ready && st && st.layers >= 4);
     const makeupMissing = Object.keys(MAKEUP).filter((g) => !makeup[g] || !MAKEUP[g].options.some((o) => o.id === makeup[g]));

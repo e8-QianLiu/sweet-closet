@@ -10,8 +10,8 @@ const LAYER_DIR = './assets/doll/layers/';
 const BG_DIR = './assets/doll/bg/';          // 实景背景图（bg_<id>.webp）
 const BG_SCENES = ['heart', 'star', 'garden', 'candy', 'sea', 'rainbow', 'castle', 'moon'];
 
-// 叠放顺序：先下装再上装，发型压住肩部，配饰在最上层
-export const LAYER_ORDER = ['bottom', 'shoes', 'top', 'hair', 'accessory'];
+// 叠放顺序：先下装再上装，发型压住肩部，配饰在最上层（dress 与 top/bottom 互斥）
+export const LAYER_ORDER = ['bottom', 'shoes', 'top', 'dress', 'hair', 'accessory'];
 const BODY_W = 1152, BODY_H = 2048;
 // 妆造台取景框（身体坐标系 1152x2048）
 const ZOOM = { x: 396, y: 118, w: 404, h: 442 };
@@ -20,29 +20,40 @@ const ZOOM = { x: 396, y: 118, w: 404, h: 442 };
 // 不重画五官，而是对底板做平滑的「液化」采样：保留 AI 原图的 3D 质感与光影。
 // 所有参数 = 视觉位移（px，+x 右 / +y 下）或倍率（>1 放大 / 变厚）。
 const GEOM = {
-  // 轮廓锚点（由清洗后的 body.webp 实测）
-  faceL: { cx: 495, cy: 385 }, faceR: { cx: 662, cy: 385 },
-  jawL: { cx: 518, cy: 418 }, jawR: { cx: 639, cy: 418 },
-  chin: { cx: 579, cy: 438 },
+  // 轮廓锚点（由清洗后的 body.webp 1152x2048 实测）
+  faceL: { cx: 492, cy: 374 }, faceR: { cx: 665, cy: 374 },
+  jawL: { cx: 514, cy: 414 }, jawR: { cx: 643, cy: 414 },
+  chin: { cx: 579, cy: 440 },
   // 眼睛锚点取 mask_iris 实测中心
-  eyes: [{ cx: 525.7, cy: 331.8, dir: -1 }, { cx: 624.8, cy: 329.9, dir: 1 }],
+  eyes: [{ cx: 525.6, cy: 331.7, dir: -1 }, { cx: 624.9, cy: 329.6, dir: 1 }],
   // 眉毛实测 y≈293
-  brows: [{ cx: 523, cy: 293, dir: -1 }, { cx: 634, cy: 293, dir: 1 }],
-  browArch: [{ cx: 512, cy: 290 }, { cx: 646, cy: 290 }],
-  // 唇心取 mask_lips 实测中心
-  lips: { cx: 578.8, cy: 408.6, cornerL: { cx: 544, cy: 410 }, cornerR: { cx: 614, cy: 410 } },
+  brows: [{ cx: 522, cy: 293, dir: -1 }, { cx: 635, cy: 293, dir: 1 }],
+  browArch: [{ cx: 515, cy: 291 }, { cx: 642, cy: 291 }],
+  // 唇心与嘴角取 body.webp & mask_lips 实测坐标（半宽 27px）
+  lips: { cx: 579, cy: 408.5, cornerL: { cx: 552, cy: 409 }, cornerR: { cx: 606, cy: 409 } },
   // 苹果肌位于眼下颧骨内侧
-  cheeks: [{ cx: 518, cy: 372 }, { cx: 640, cy: 372 }],
+  cheeks: [{ cx: 516, cy: 374 }, { cx: 641, cy: 374 }],
 };
 
 const SHAPE_DEF = {
   faceW: 0, faceJaw: 0, faceChin: 0, eyeSx: 1, eyeSy: 1, eyeTilt: 0,
+  eyelidTop: 0, eyelidBot: 0,
   browLift: 0, browTilt: 0, browArch: 0, browSy: 1, cheekLift: 0,
-  lipSx: 1, lipSy: 1, lipSmile: 0, blush: 1,
+  lipSx: 1, lipSy: 1, lipSmile: 0, lipBow: 0, blush: 1,
 };
 const SHAPE_MUL = { eyeSx: 1, eyeSy: 1, browSy: 1, lipSx: 1, lipSy: 1, blush: 1 };
-const SHAPE_LIMIT = { faceW: 7, faceJaw: 7, faceChin: 6, browLift: 6.5, browTilt: 0.20, browArch: 5.5, cheekLift: 5.5, lipSmile: 9.0, eyeTilt: 0.16 };
-const SHAPE_GEOM_KEYS = ['faceW', 'faceJaw', 'faceChin', 'eyeSx', 'eyeSy', 'eyeTilt', 'browLift', 'browTilt', 'browArch', 'browSy', 'cheekLift', 'lipSx', 'lipSy', 'lipSmile'];
+const SHAPE_LIMIT = {
+  faceW: 9, faceJaw: 9, faceChin: 7,
+  browLift: 7.5, browTilt: 0.22, browArch: 6,
+  cheekLift: 6.5, lipSmile: 11, lipBow: 2.2,
+  eyeTilt: 0.20, eyelidTop: 5.5, eyelidBot: 6.5,
+};
+const SHAPE_GEOM_KEYS = [
+  'faceW', 'faceJaw', 'faceChin',
+  'eyeSx', 'eyeSy', 'eyeTilt', 'eyelidTop', 'eyelidBot',
+  'browLift', 'browTilt', 'browArch', 'browSy',
+  'cheekLift', 'lipSx', 'lipSy', 'lipSmile', 'lipBow',
+];
 
 // 把 resolveMakeup 后的各分组 shape 合并：倍率相乘、位移相加
 function shapeOf(mk) {
@@ -63,10 +74,10 @@ function shapeOf(mk) {
   // 安全钳制：极端参数也不把脸拉歪
   for (const k of Object.keys(SHAPE_LIMIT)) out[k] = Math.max(-SHAPE_LIMIT[k], Math.min(SHAPE_LIMIT[k], out[k]));
   const mulBounds = {
-    eyeSx: [0.88, 1.14], eyeSy: [0.78, 1.16],
-    browSy: [0.85, 1.22],
-    lipSx: [0.82, 1.16], lipSy: [0.82, 1.22],
-    blush: [0.4, 2.0],
+    eyeSx: [0.89, 1.13], eyeSy: [0.82, 1.14],
+    browSy: [0.82, 1.42],
+    lipSx: [0.83, 1.16], lipSy: [0.85, 1.20],
+    blush: [0.4, 2.1],
   };
   for (const k of Object.keys(SHAPE_MUL)) {
     const [lo, hi] = mulBounds[k] || [0.9, 1.1];
@@ -82,12 +93,12 @@ const loadImage = (src) => new Promise((resolve, reject) => {
   im.src = src;
 });
 // 图层文件前缀（accessory 在磁盘上用 acc 命名）
-const FILE_PREFIX = { hair: 'hair', top: 'top', bottom: 'bottom', shoes: 'shoes', accessory: 'acc' };
+const FILE_PREFIX = { dress: 'dress', hair: 'hair', top: 'top', bottom: 'bottom', shoes: 'shoes', accessory: 'acc' };
 const layerSrc = (slot, id) => `${LAYER_DIR}L_${FILE_PREFIX[slot] || slot}_${id}.webp`;
 
 export function createDoll(canvas) {
   const st = {
-    selection: { hair: 'twin', top: 'sailor', bottom: 'pleat', shoes: 'canvas', accessory: 'bow' },
+    selection: { dress: null, hair: 'twin', top: 'sailor', bottom: 'pleat', shoes: 'canvas', accessory: 'bow' },
     makeup: {},
     bgSpec: null,
     bgId: null,
@@ -104,7 +115,7 @@ export function createDoll(canvas) {
     draws: 0,
     exportable: true,
     exportError: null,
-    layerIds: { hair: [], top: [], bottom: [], shoes: [], accessory: [] },
+    layerIds: { dress: [], hair: [], top: [], bottom: [], shoes: [], accessory: [] },
     // 面部形变
     shape: null,
     geoKey: null,
@@ -221,21 +232,21 @@ export function createDoll(canvas) {
 
     // 脸宽：颧侧轮廓外扩/内收（正 = 更宽）
     if (sh.faceW) {
-      add(GEOM.faceL.cx, GEOM.faceL.cy, 44, 46, (p, w) => { p.x += sh.faceW * w; });
-      add(GEOM.faceR.cx, GEOM.faceR.cy, 44, 46, (p, w) => { p.x -= sh.faceW * w; });
+      add(GEOM.faceL.cx, GEOM.faceL.cy, 58, 56, (p, w) => { p.x += sh.faceW * w; });
+      add(GEOM.faceR.cx, GEOM.faceR.cy, 58, 56, (p, w) => { p.x -= sh.faceW * w; });
     }
     // 下颌（正 = 更宽）
     if (sh.faceJaw) {
-      add(GEOM.jawL.cx, GEOM.jawL.cy, 38, 36, (p, w) => { p.x += sh.faceJaw * w; });
-      add(GEOM.jawR.cx, GEOM.jawR.cy, 38, 36, (p, w) => { p.x -= sh.faceJaw * w; });
+      add(GEOM.jawL.cx, GEOM.jawL.cy, 50, 42, (p, w) => { p.x += sh.faceJaw * w; });
+      add(GEOM.jawR.cx, GEOM.jawR.cy, 50, 42, (p, w) => { p.x -= sh.faceJaw * w; });
     }
     // 下巴长度（正 = 更长）
-    if (sh.faceChin) add(GEOM.chin.cx, GEOM.chin.cy, 52, 30, (p, w) => { p.y -= sh.faceChin * w; });
+    if (sh.faceChin) add(GEOM.chin.cx, GEOM.chin.cy, 58, 34, (p, w) => { p.y -= sh.faceChin * w; });
 
     // 眉毛：抬眉 / 挑眉 / 加粗
     if (sh.browLift || sh.browTilt || sh.browSy !== 1) {
       for (const b of GEOM.brows) {
-        add(b.cx, b.cy, 44, 16, (p, w) => {
+        add(b.cx, b.cy, 52, 22, (p, w) => {
           let dy = p.y - b.cy;
           if (sh.browTilt) dy += sh.browTilt * (p.x - b.cx) * b.dir * w;   // 外侧上挑
           if (sh.browSy !== 1) dy *= 1 + (1 / sh.browSy - 1) * w;          // 粗细
@@ -246,13 +257,13 @@ export function createDoll(canvas) {
     }
     // 眉峰
     if (sh.browArch) {
-      for (const a of GEOM.browArch) add(a.cx, a.cy, 22, 12, (p, w) => { p.y += sh.browArch * w; });
+      for (const a of GEOM.browArch) add(a.cx, a.cy, 28, 18, (p, w) => { p.y += sh.browArch * w; });
     }
 
     // 眼睛：大小 + 眼尾上挑/下垂
     if (sh.eyeSx !== 1 || sh.eyeSy !== 1 || sh.eyeTilt) {
       for (const e of GEOM.eyes) {
-        add(e.cx, e.cy, 48, 30, (p, w) => {
+        add(e.cx, e.cy, 56, 38, (p, w) => {
           const dx = p.x - e.cx;
           let dy = p.y - e.cy;
           if (sh.eyeTilt) dy += sh.eyeTilt * (dx * e.dir) * w;
@@ -262,27 +273,51 @@ export function createDoll(canvas) {
         });
       }
     }
+    // 真实 3D 上眼睑液化（正=半眯下压，负=睁大上抬）
+    if (sh.eyelidTop) {
+      for (const e of GEOM.eyes) {
+        add(e.cx, e.cy - 14, 48, 22, (p, w) => {
+          p.y -= sh.eyelidTop * w;
+        });
+      }
+    }
+    // 真实 3D 下眼睑液化（正=笑眼上提，消除假眼袋色块）
+    if (sh.eyelidBot) {
+      for (const e of GEOM.eyes) {
+        add(e.cx, e.cy + 14, 46, 19, (p, w) => {
+          p.y += sh.eyelidBot * w;
+        });
+      }
+    }
 
     // 苹果肌微提（不牵扯下眼睑与嘴角）
     if (sh.cheekLift) {
-      for (const c of GEOM.cheeks) add(c.cx, c.cy, 34, 26, (p, w) => { p.y += sh.cheekLift * w; });
+      for (const c of GEOM.cheeks) add(c.cx, c.cy, 38, 28, (p, w) => { p.y += sh.cheekLift * w; });
     }
 
-    // 唇形：宽窄厚薄 + 嘴角上扬/下压
+    // 唇形：宽窄厚薄
     if (sh.lipSx !== 1 || sh.lipSy !== 1) {
       const L = GEOM.lips;
-      add(L.cx, L.cy, 46, 24, (p, w) => {
+      add(L.cx, L.cy, 52, 26, (p, w) => {
         p.x = L.cx + (p.x - L.cx) * (1 + (1 / sh.lipSx - 1) * w);
         p.y = L.cy + (p.y - L.cy) * (1 + (1 / sh.lipSy - 1) * w);
       });
     }
-    // 嘴角上扬/下压：整段唇部做平滑抛物线弧
+    // 嘴角上扬/下压：按实测半宽做平滑抛物线弧（下撇时放宽分母避免尖锐倒 V）
     if (sh.lipSmile) {
       const L = GEOM.lips;
-      add(L.cx, L.cy + 1, 56, 26, (p, w) => {
-        const t = Math.min(1, Math.abs(p.x - L.cx) / 36);
+      const div = sh.lipSmile < 0 ? 30 : 26;
+      add(L.cx, L.cy + 1, 64, 32, (p, w) => {
+        const t = Math.min(1, Math.abs(p.x - L.cx) / div);
         p.y += sh.lipSmile * t * t * w;
       });
+    }
+    // 唇峰（M 唇）：双峰微挑、唇珠中心轻压，放宽范围避免波浪扭曲
+    if (sh.lipBow) {
+      const L = GEOM.lips;
+      add(L.cx - 10, L.cy - 6, 13, 11, (p, w) => { p.y += sh.lipBow * w; });
+      add(L.cx + 10, L.cy - 6, 13, 11, (p, w) => { p.y += sh.lipBow * w; });
+      add(L.cx, L.cy - 5, 9, 10, (p, w) => { p.y -= sh.lipBow * 0.5 * w; });
     }
     return ops;
   }
@@ -299,6 +334,18 @@ export function createDoll(canvas) {
       if (w > 0) o.fn(P, w);
     }
     return P;
+  }
+
+  // 正向映射（源图五官坐标 -> 形变后输出坐标），供睫毛与高光精确贴合
+  function forwardMap(sx, sy) {
+    if (!st.ops) return { x: sx, y: sy };
+    let ox = sx, oy = sy;
+    for (let i = 0; i < 4; i++) {
+      const p = applyOps(ox, oy);
+      ox += sx - p.x;
+      oy += sy - p.y;
+    }
+    return { x: ox, y: oy };
   }
 
   // Catmull-Rom 双三次权重（放大眼/唇时不发糊，比双线性锐利得多）
@@ -373,8 +420,9 @@ export function createDoll(canvas) {
       if (op.x0 < x0) x0 = op.x0; if (op.y0 < y0) y0 = op.y0;
       if (op.x1 > x1) x1 = op.x1; if (op.y1 > y1) y1 = op.y1;
     }
-    x0 = Math.max(0, Math.floor(x0) - 4); y0 = Math.max(0, Math.floor(y0) - 4);
-    x1 = Math.min(BODY_W - 1, Math.ceil(x1) + 4); y1 = Math.min(BODY_H - 1, Math.ceil(y1) + 4);
+    // 严格钳制在 HD_BOX 内，防止 2x 高清面部形变越界
+    x0 = Math.max(HD_BOX.x, Math.floor(x0) - 4); y0 = Math.max(HD_BOX.y, Math.floor(y0) - 4);
+    x1 = Math.min(HD_BOX.x + HD_BOX.w - 1, Math.ceil(x1) + 4); y1 = Math.min(HD_BOX.y + HD_BOX.h - 1, Math.ceil(y1) + 4);
     const box = { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
     st.warpBox = box;
     st.bodyWarp = warpBox(st.bodyPix, box, 1, 0, 0);
@@ -462,6 +510,23 @@ export function createDoll(canvas) {
         x.restore();
       }
     });
+    // 英气浓眉：在眉毛上叠加一层柔和低透明暖棕底色（随后随形变层同步移动）
+    if (mkValue('眉型') === 'bold') {
+      x.save();
+      x.globalAlpha = 0.22;
+      x.fillStyle = '#5c3c36';
+      for (const b of GEOM.brows) {
+        const grd = x.createRadialGradient(b.cx, b.cy, 2, b.cx, b.cy, 26);
+        grd.addColorStop(0, '#4f312c');
+        grd.addColorStop(0.6, '#6e4942');
+        grd.addColorStop(1, 'rgba(79,49,44,0)');
+        x.fillStyle = grd;
+        x.beginPath();
+        x.ellipse(b.cx, b.cy, 26, 4.5, b.dir * -0.05, 0, Math.PI * 2);
+        x.fill();
+      }
+      x.restore();
+    }
     // 裁切到底板 alpha 内，防止腮红/眼影溢出脸颊轮廓
     const body = st.images.get('body');
     if (body) {
@@ -474,219 +539,225 @@ export function createDoll(canvas) {
     st.tintDirty = false;
   }
 
-  // 睫型：底图已经画好眼线与睫毛，这里只在眼尾「接长」几根 ——
-  // 自然款不动、洋娃娃款更翘更密、锐利款更长更直。锚点与长度跟随眼部形变。
+  // 睫型：严格锚定在经 forwardMap 正向映射后的真实上睫毛外缘弧线上
   function drawLash(x, scale = 1, ox = 0, oy = 0) {
     const style = mkValue('睫型');
     if (!style || style === 'natural' || !st.face) return;
-    const g = st.face, s = BODY_W / g.imgW;
-    const sh = st.shape || SHAPE_DEF;
     x.save();
     x.translate(ox, oy);
     x.scale(scale, scale);
     x.lineCap = 'round';
-    x.strokeStyle = 'rgba(58,34,46,0.62)';
-    g.iris.forEach((ir, i) => {
-      const cx = ir.cx * s, cy = ir.cy * s, r = ir.r * s;
-      const dir = i === 0 ? -1 : 1;                       // 外侧方向（左眼 -x / 右眼 +x）
-      const c0 = applyOps(cx, cy);
-      const ex = c0.x, ey = c0.y;
-      const dxr = applyOps(cx + r, cy).x - ex;
-      const dyr = applyOps(cx, cy + r).y - ey;
-      const ax = Math.abs(dxr) > 1e-3 ? (r * r) / Math.abs(dxr) : r;
-      const ay = Math.abs(dyr) > 1e-3 ? (r * r) / Math.abs(dyr) : r;
-      const lift = (sh.eyeTilt || 0) * ax;
-      const n = style === 'doll' ? 3 : 2;
-      const reach = style === 'doll' ? 0.56 : 0.72;
-      const curl = style === 'doll' ? 0.48 : 0.24;
-      for (let k = 0; k < n; k++) {
-        const u = k / Math.max(1, n - 1);
-        const sx0 = ex + dir * ax * (1.28 + 0.18 * u);
-        const sy0 = ey - ay * (0.56 + 0.12 * u) - lift * 1.2;
-        const len = reach * ax * (1 - 0.20 * u);
-        const x1 = sx0 + dir * len * 0.86;
-        const y1 = sy0 - ay * curl * (1 - 0.16 * u);
-        const mx = sx0 + dir * len * 0.5;
-        const my = sy0 - ay * curl * 0.16;
-        x.lineWidth = Math.max(0.8, r * (style === 'doll' ? 0.075 : 0.065) * (1 - 0.22 * u));
+    x.lineJoin = 'round';
+
+    for (const e of GEOM.eyes) {
+      const { cx, cy, dir } = e;
+      const lashPt = (t) => forwardMap(cx + dir * (10 + t * 20), cy - 19 + t * t * 11);
+      if (style === 'doll') {
+        // 洋娃娃款：5 根细腻翘卷睫毛，直接从真实上睫毛线向外上翘
+        x.strokeStyle = 'rgba(56, 30, 44, 0.68)';
+        for (let k = 0; k < 5; k++) {
+          const t = k / 4;
+          const p0 = lashPt(0.18 + t * 0.80);
+          const len = 5.2 + t * 4.4;
+          const ang = dir * (0.28 + t * 0.42);
+          const x1 = p0.x + Math.sin(ang) * len;
+          const y1 = p0.y - Math.cos(ang) * len * 0.88;
+          const mx = p0.x + dir * (len * 0.34 * (0.6 + t * 0.5));
+          const my = p0.y - len * 0.32;
+          x.lineWidth = Math.max(0.9, 1.6 - t * 0.65);
+          x.beginPath();
+          x.moveTo(p0.x, p0.y);
+          x.quadraticCurveTo(mx, my, x1, y1);
+          x.stroke();
+        }
+      } else if (style === 'sharp') {
+        // 锐利上扬：沿上眼尾顺势拉出微渐细眼线 + 3 根修长上挑尾睫
+        const s0 = lashPt(0.55);
+        const s1 = lashPt(0.88);
+        const s2 = lashPt(1.0);
+        const tip = { x: s2.x + dir * 11.5, y: s2.y - 5.2 };
+        x.fillStyle = 'rgba(52, 26, 40, 0.72)';
         x.beginPath();
-        x.moveTo(sx0, sy0);
-        x.quadraticCurveTo(mx, my, x1, y1);
-        x.stroke();
+        x.moveTo(s0.x, s0.y - 0.8);
+        x.quadraticCurveTo(s1.x, s1.y - 1.2, tip.x, tip.y);
+        x.quadraticCurveTo(s2.x + dir * 4.5, s2.y + 0.6, s0.x, s0.y + 1.0);
+        x.closePath();
+        x.fill();
+        x.strokeStyle = 'rgba(52, 26, 40, 0.66)';
+        for (let k = 0; k < 3; k++) {
+          const t = k / 2;
+          const p0 = lashPt(0.62 + t * 0.34);
+          const len = 7.5 + t * 4.0;
+          const x1 = p0.x + dir * len * 0.92;
+          const y1 = p0.y - len * 0.56;
+          x.lineWidth = Math.max(0.85, 1.45 - t * 0.5);
+          x.beginPath();
+          x.moveTo(p0.x, p0.y);
+          x.quadraticCurveTo(p0.x + dir * len * 0.48, p0.y - len * 0.16, x1, y1);
+          x.stroke();
+        }
       }
-    });
+    }
     x.restore();
   }
 
-  // 表情细节：全脸协同（眼睑弯度/半眯、眼神星光高光、眉间神态、害羞腮红线与嘴型）
+  // 表情细节：完全依靠底层真实 3D 液化表达眼睑与唇角变化，这里仅叠加光学高光与柔化阴影
   function drawExpressionFX(x, scale = 1, ox = 0, oy = 0) {
     const mood = mkValue('表情');
     if (!mood || mood === 'calm') return;
     const L = GEOM.lips;
-    const s = st.face ? BODY_W / st.face.imgW : 0.5;
     x.save();
     x.translate(ox, oy);
     x.scale(scale, scale);
 
-    // 眼部辅助：计算形变后的左右眼中心与半宽/半高
-    const eyes = (st.face ? st.face.iris : []).map((ir, i) => {
-      const cx = ir.cx * s, cy = ir.cy * s, r = ir.r * s;
-      const c0 = applyOps(cx, cy);
-      const dxr = applyOps(cx + r, cy).x - c0.x;
-      const dyr = applyOps(cx, cy + r).y - c0.y;
-      const ax = Math.abs(dxr) > 1e-3 ? (r * r) / Math.abs(dxr) : r;
-      const ay = Math.abs(dyr) > 1e-3 ? (r * r) / Math.abs(dyr) : r;
-      return { ex: c0.x, ey: c0.y, ax, ay, dir: i === 0 ? -1 : 1 };
-    });
-
-    // 1. 眼睑与眼神高光（决定情绪的灵魂）
-    for (const e of eyes) {
-      const { ex, ey, ax, ay, dir } = e;
+    // 1. 眼部光学细节（高光 / 睫线加深），绝不在眼球上贴色块
+    for (const e of GEOM.eyes) {
+      const { cx, cy, dir } = e;
       if (mood === 'smile' || mood === 'happy') {
-        // 下眼睑向上弯起（笑眼卧蚕），开心大笑幅度更明显
-        const lift = mood === 'happy' ? ay * 0.44 : ay * 0.24;
-        const grd = x.createLinearGradient(ex, ey + ay * 0.2, ex, ey + ay * 1.45);
-        grd.addColorStop(0, 'rgba(241, 207, 202, 0.94)');
-        grd.addColorStop(0.55, 'rgba(244, 214, 209, 0.88)');
-        grd.addColorStop(1, 'rgba(244, 214, 209, 0)');
+        const hi = forwardMap(cx - 5.5, cy - 5.5);
+        const r = mood === 'happy' ? 3.2 : 2.5;
+        const grd = x.createRadialGradient(hi.x, hi.y, 0, hi.x, hi.y, r * 1.6);
+        grd.addColorStop(0, 'rgba(255,255,255,0.92)');
+        grd.addColorStop(0.55, 'rgba(255,255,255,0.55)');
+        grd.addColorStop(1, 'rgba(255,255,255,0)');
         x.fillStyle = grd;
         x.beginPath();
-        x.moveTo(ex - ax * 1.55, ey + ay * 1.35);
-        x.quadraticCurveTo(ex, ey + ay * 0.85 - lift, ex + ax * 1.55, ey + ay * 1.35);
-        x.quadraticCurveTo(ex, ey + ay * 1.75, ex - ax * 1.55, ey + ay * 1.35);
-        x.fill();
-        // 细腻笑眼下睑弧线
-        x.strokeStyle = mood === 'happy' ? 'rgba(130, 68, 78, 0.42)' : 'rgba(130, 68, 78, 0.24)';
-        x.lineWidth = mood === 'happy' ? 1.5 : 1.0;
-        x.lineCap = 'round';
-        x.beginPath();
-        x.moveTo(ex - ax * 1.28, ey + ay * 1.15);
-        x.quadraticCurveTo(ex, ey + ay * 0.82 - lift, ex + ax * 1.28, ey + ay * 1.15);
-        x.stroke();
-        // 亮晶晶的笑眼高光
-        x.fillStyle = 'rgba(255, 255, 255, 0.82)';
-        x.beginPath();
-        x.arc(ex - ax * 0.36, ey - ay * 0.36, ax * (mood === 'happy' ? 0.22 : 0.16), 0, Math.PI * 2);
+        x.arc(hi.x, hi.y, r * 1.6, 0, Math.PI * 2);
         x.fill();
       } else if (mood === 'wow') {
-        // 惊喜：瞳孔内闪亮星光 + 双高光点
-        x.fillStyle = 'rgba(255, 255, 255, 0.92)';
-        const sx = ex - ax * 0.35, sy = ey - ay * 0.32, sr = ax * 0.28;
+        // 惊喜：左上象限 4 角星光高光 + 右下辅高光点（不遮挡瞳孔中心）
+        const stPt = forwardMap(cx - 6, cy - 5);
+        const sr = 4.8;
+        x.fillStyle = 'rgba(255, 255, 255, 0.94)';
         x.beginPath();
-        x.moveTo(sx, sy - sr);
-        x.quadraticCurveTo(sx + sr * 0.22, sy - sr * 0.22, sx + sr, sy);
-        x.quadraticCurveTo(sx + sr * 0.22, sy + sr * 0.22, sx, sy + sr);
-        x.quadraticCurveTo(sx - sr * 0.22, sy + sr * 0.22, sx - sr, sy);
-        x.quadraticCurveTo(sx - sr * 0.22, sy - sr * 0.22, sx, sy - sr);
+        x.moveTo(stPt.x, stPt.y - sr);
+        x.quadraticCurveTo(stPt.x + sr * 0.22, stPt.y - sr * 0.22, stPt.x + sr, stPt.y);
+        x.quadraticCurveTo(stPt.x + sr * 0.22, stPt.y + sr * 0.22, stPt.x, stPt.y + sr);
+        x.quadraticCurveTo(stPt.x - sr * 0.22, stPt.y + sr * 0.22, stPt.x - sr, stPt.y);
+        x.quadraticCurveTo(stPt.x - sr * 0.22, stPt.y - sr * 0.22, stPt.x, stPt.y - sr);
         x.fill();
+        const g2 = forwardMap(cx + 6.5, cy + 5.5);
+        x.fillStyle = 'rgba(255, 255, 255, 0.80)';
         x.beginPath();
-        x.arc(ex + ax * 0.36, ey + ay * 0.28, ax * 0.14, 0, Math.PI * 2);
-        x.fill();
-      } else if (mood === 'cool') {
-        // 高冷：上眼睑自然下垂半眯约 28%，带清晰上睫毛线
-        const grd = x.createLinearGradient(ex, ey - ay * 1.35, ex, ey - ay * 0.15);
-        grd.addColorStop(0, 'rgba(235, 198, 194, 0)');
-        grd.addColorStop(0.28, 'rgba(238, 204, 199, 0.95)');
-        grd.addColorStop(1, 'rgba(236, 200, 195, 0.97)');
-        x.fillStyle = grd;
-        x.beginPath();
-        x.moveTo(ex - ax * 1.55, ey - ay * 1.2);
-        x.quadraticCurveTo(ex, ey - ay * 1.5, ex + ax * 1.55, ey - ay * 1.2);
-        x.lineTo(ex + ax * 1.55, ey - ay * 0.28);
-        x.quadraticCurveTo(ex, ey - ay * 0.16, ex - ax * 1.55, ey - ay * 0.28);
-        x.closePath();
-        x.fill();
-        x.strokeStyle = 'rgba(64, 34, 46, 0.72)';
-        x.lineWidth = 1.9;
-        x.lineCap = 'round';
-        x.beginPath();
-        x.moveTo(ex - ax * 1.36, ey - ay * 0.28);
-        x.quadraticCurveTo(ex, ey - ay * 0.16, ex + ax * 1.36, ey - ay * 0.28);
-        x.stroke();
-      } else if (mood === 'pouty') {
-        // 小情绪：内眼角上睑微压阴影（不画穿过虹膜的双重睫毛线）
-        const grd = x.createLinearGradient(ex, ey - ay * 1.25, ex, ey - ay * 0.55);
-        grd.addColorStop(0, 'rgba(236, 200, 196, 0.92)');
-        grd.addColorStop(0.65, 'rgba(236, 200, 196, 0.65)');
-        grd.addColorStop(1, 'rgba(236, 200, 196, 0)');
-        x.fillStyle = grd;
-        x.beginPath();
-        x.ellipse(ex - dir * ax * 0.25, ey - ay * 0.92, ax * 1.15, ay * 0.42, dir * 0.14, 0, Math.PI * 2);
+        x.arc(g2.x, g2.y, 1.9, 0, Math.PI * 2);
         x.fill();
       } else if (mood === 'shy') {
-        // 害羞：眼睑微垂 + 脸颊细腻斜向腮红纹与水润高光
-        const grd = x.createLinearGradient(ex, ey - ay * 1.2, ex, ey - ay * 0.35);
-        grd.addColorStop(0, 'rgba(240, 208, 204, 0)');
-        grd.addColorStop(0.45, 'rgba(240, 208, 204, 0.85)');
-        grd.addColorStop(1, 'rgba(240, 208, 204, 0.92)');
-        x.fillStyle = grd;
+        // 水润下瞳孔微光
+        const g2 = forwardMap(cx - 3.5, cy + 5.5);
+        x.fillStyle = 'rgba(255, 255, 255, 0.72)';
         x.beginPath();
-        x.moveTo(ex - ax * 1.45, ey - ay * 1.1);
-        x.lineTo(ex + ax * 1.45, ey - ay * 1.1);
-        x.lineTo(ex + ax * 1.45, ey - ay * 0.44);
-        x.quadraticCurveTo(ex, ey - ay * 0.32, ex - ax * 1.45, ey - ay * 0.44);
-        x.closePath();
+        x.arc(g2.x, g2.y, 2.2, 0, Math.PI * 2);
         x.fill();
-        // 水润双高光
-        x.fillStyle = 'rgba(255, 255, 255, 0.75)';
-        x.beginPath();
-        x.arc(ex - ax * 0.32, ey + ay * 0.26, ax * 0.16, 0, Math.PI * 2);
-        x.fill();
-        // 动漫害羞斜线腮红纹
-        x.strokeStyle = 'rgba(232, 108, 134, 0.34)';
-        x.lineWidth = 1.35;
+      } else if (mood === 'cool') {
+        // 顺着真实液化后的上睫毛弧线轻描加深，凸显半眯冷艳眼神
+        const pts = [];
+        for (let i = 0; i <= 6; i++) {
+          const t = i / 6;
+          pts.push(forwardMap(cx + dir * (-18 + t * 44), cy - 17 + (t - 0.35) * (t - 0.35) * 18));
+        }
+        x.strokeStyle = 'rgba(48, 24, 38, 0.45)';
+        x.lineWidth = 1.6;
         x.lineCap = 'round';
-        const bx = ex + dir * ax * 1.42, by = ey + ay * 2.05;
-        for (const off of [-6.5, 0, 6.5]) {
+        x.beginPath();
+        x.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) x.lineTo(pts[i].x, pts[i].y);
+        x.stroke();
+      }
+    }
+
+    // 2. 脸颊害羞斜纹（随苹果肌形变走）
+    if (mood === 'shy') {
+      x.strokeStyle = 'rgba(235, 112, 138, 0.30)';
+      x.lineWidth = 1.3;
+      x.lineCap = 'round';
+      for (const c of GEOM.cheeks) {
+        const bp = forwardMap(c.cx, c.cy);
+        for (const off of [-7, 0, 7]) {
           x.beginPath();
-          x.moveTo(bx + off - 2.5, by + 5);
-          x.lineTo(bx + off + 2.5, by - 5);
+          x.moveTo(bp.x + off - 2.4, bp.y + 4.8);
+          x.lineTo(bp.x + off + 2.4, bp.y - 4.8);
           x.stroke();
         }
       }
     }
 
-    // 2. 眉间与唇部细节
-    if (mood === 'smile' || mood === 'happy' || mood === 'shy') {
-      const a = mood === 'happy' ? 0.34 : 0.20;
-      x.strokeStyle = `rgba(128, 52, 68, ${a})`;
-      x.lineWidth = mood === 'happy' ? 1.6 : 1.15;
-      x.lineCap = 'round';
-      for (const side of [-1, 1]) {
-        const cx0 = L.cx + side * 26;
-        const cy0 = L.cy + (mood === 'happy' ? -3.0 : -1.4);
+    // 3. 唇部与眉间柔化光学阴影（绝不贴生硬纯色椭圆）
+    if (mood === 'smile') {
+      for (const corner of [L.cornerL, L.cornerR]) {
+        const p = forwardMap(corner.cx, corner.cy);
+        const grd = x.createRadialGradient(p.x, p.y, 0, p.x, p.y, 4.5);
+        grd.addColorStop(0, 'rgba(138, 56, 72, 0.24)');
+        grd.addColorStop(1, 'rgba(138, 56, 72, 0)');
+        x.fillStyle = grd;
         x.beginPath();
-        x.moveTo(cx0, cy0 + 2);
-        x.quadraticCurveTo(cx0 + side * 4.5, cy0, cx0 + side * 7.5, cy0 - 4.0);
-        x.stroke();
-      }
-      if (mood === 'happy') {
-        x.fillStyle = 'rgba(130, 42, 60, 0.44)';
-        x.beginPath();
-        x.ellipse(L.cx, L.cy + 1.5, 11.5, 2.6, 0, 0, Math.PI * 2);
+        x.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
         x.fill();
       }
-    } else if (mood === 'wow') {
-      x.fillStyle = 'rgba(118, 36, 54, 0.62)';
+    } else if (mood === 'happy') {
+      const m = forwardMap(L.cx, L.cy + 0.5);
+      x.save();
+      x.translate(m.x, m.y);
+      x.scale(1, 0.32);
+      const grd = x.createRadialGradient(0, 0, 1.5, 0, 0, 10.5);
+      grd.addColorStop(0, 'rgba(128, 38, 56, 0.52)');
+      grd.addColorStop(0.65, 'rgba(148, 54, 72, 0.34)');
+      grd.addColorStop(1, 'rgba(148, 54, 72, 0)');
+      x.fillStyle = grd;
       x.beginPath();
-      x.ellipse(L.cx, L.cy + 1.8, 7.8, 5.5, 0, 0, Math.PI * 2);
+      x.arc(0, 0, 10.5, 0, Math.PI * 2);
       x.fill();
-      x.strokeStyle = 'rgba(215, 110, 128, 0.38)';
-      x.lineWidth = 1.2;
-      x.stroke();
-    } else if (mood === 'pouty') {
-      x.fillStyle = 'rgba(120, 62, 76, 0.22)';
+      x.restore();
+      // 上内缘柔和微白齿光
+      const tg = x.createRadialGradient(m.x, m.y - 1.3, 0, m.x, m.y - 1.3, 6.2);
+      tg.addColorStop(0, 'rgba(255, 248, 246, 0.55)');
+      tg.addColorStop(1, 'rgba(255, 248, 246, 0)');
+      x.fillStyle = tg;
       x.beginPath();
-      x.ellipse(L.cx, L.cy + 7.5, 14.5, 3.4, 0, 0, Math.PI * 2);
+      x.ellipse(m.x, m.y - 1.3, 6.2, 1.3, 0, 0, Math.PI * 2);
+      x.fill();
+      // 下唇柔和水光高光
+      const hl = forwardMap(L.cx, L.cy + 6.5);
+      x.fillStyle = 'rgba(255, 242, 246, 0.34)';
+      x.beginPath();
+      x.ellipse(hl.x, hl.y, 5.5, 1.6, 0, 0, Math.PI * 2);
+      x.fill();
+    } else if (mood === 'wow') {
+      const m = forwardMap(L.cx, L.cy + 1);
+      x.save();
+      x.translate(m.x, m.y);
+      x.scale(1, 0.77);
+      const grd = x.createRadialGradient(0, 0, 1.0, 0, 0, 6.8);
+      grd.addColorStop(0, 'rgba(116, 30, 48, 0.60)');
+      grd.addColorStop(0.65, 'rgba(142, 46, 66, 0.36)');
+      grd.addColorStop(1, 'rgba(142, 46, 66, 0)');
+      x.fillStyle = grd;
+      x.beginPath();
+      x.arc(0, 0, 6.8, 0, Math.PI * 2);
+      x.fill();
+      x.restore();
+      const hl = forwardMap(L.cx, L.cy + 6.8);
+      x.fillStyle = 'rgba(255, 244, 246, 0.38)';
+      x.beginPath();
+      x.ellipse(hl.x, hl.y, 4.2, 1.4, 0, 0, Math.PI * 2);
+      x.fill();
+    } else if (mood === 'pouty') {
+      const m = forwardMap(L.cx, L.cy + 9);
+      const grd = x.createRadialGradient(m.x, m.y, 1, m.x, m.y, 11);
+      grd.addColorStop(0, 'rgba(128, 66, 80, 0.24)');
+      grd.addColorStop(1, 'rgba(128, 66, 80, 0)');
+      x.fillStyle = grd;
+      x.beginPath();
+      x.ellipse(m.x, m.y, 11, 3.6, 0, 0, Math.PI * 2);
       x.fill();
       for (const b of GEOM.brows) {
-        x.strokeStyle = 'rgba(115, 68, 76, 0.32)';
-        x.lineWidth = 1.4;
-        x.lineCap = 'round';
+        const bp = forwardMap(b.cx - b.dir * 22, b.cy + 2);
+        const bg = x.createRadialGradient(bp.x, bp.y, 0.5, bp.x, bp.y, 6.5);
+        bg.addColorStop(0, 'rgba(124, 70, 78, 0.24)');
+        bg.addColorStop(1, 'rgba(124, 70, 78, 0)');
+        x.fillStyle = bg;
         x.beginPath();
-        x.moveTo(b.cx - b.dir * 24, b.cy + 3.5);
-        x.lineTo(b.cx - b.dir * 8, b.cy + 0.5);
-        x.stroke();
+        x.arc(bp.x, bp.y, 6.5, 0, Math.PI * 2);
+        x.fill();
       }
     }
     x.restore();
@@ -737,13 +808,16 @@ export function createDoll(canvas) {
   }
 
   function getLayerOrder() {
-    if (st.selection.bottom === 'long' && st.selection.shoes === 'boot') {
-      return ['shoes', 'bottom', 'top', 'hair', 'accessory'];
+    if (st.selection.dress && st.selection.dress !== 'none') {
+      return ['shoes', 'dress', 'hair', 'accessory'];
     }
-    if (st.selection.bottom === 'overall' && st.selection.top !== 'blazer' && st.selection.top !== 'knit') {
+    if (st.selection.bottom === 'overall' && !['blazer', 'knit', 'leather', 'cardigan', 'hoodie'].includes(st.selection.top)) {
       return ['shoes', 'top', 'bottom', 'hair', 'accessory'];
     }
-    return LAYER_ORDER;
+    if (['long', 'mamian', 'jeans'].includes(st.selection.bottom) || st.selection.shoes === 'boot') {
+      return ['shoes', 'bottom', 'top', 'hair', 'accessory'];
+    }
+    return ['bottom', 'shoes', 'top', 'hair', 'accessory'];
   }
 
   // ---------- 主体合成（底板形变 + 妆容着色 + 表情细节 + 睫型 + 智能叠放） ----------
@@ -899,7 +973,8 @@ export function createDoll(canvas) {
     setScene(id) { st.bgId = BG_SCENES.includes(id) ? id : null; st.dirty = true; render(); },
     invalidate() { markDirty(); render(); },
     stats() {
-      const layers = LAYER_ORDER.reduce((n, s) => n + (st.images.get(`${s}:${st.selection[s]}`) ? 1 : 0), 0);
+      const order = getLayerOrder();
+      const layers = order.reduce((n, s) => n + (st.images.get(`${s}:${st.selection[s]}`) ? 1 : 0), 0);
       const loaded = LAYER_ORDER.reduce((n, s) => n + (st.layerIds[s] || []).filter((id) => st.images.has(`${s}:${id}`)).length, 0);
       return { fps: 0, triangles: 0, calls: layers + 2, layers, loaded, draws: st.draws, ready: st.ready, view: st.view, faceWarp: !!st.bodyWarp, shape: st.geoKey || '' };
     },

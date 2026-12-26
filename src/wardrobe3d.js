@@ -7,6 +7,17 @@ export const COLOR_HEX = {
 };
 
 // 三大属性标签集合，每件单品覆盖一组，挑战要求命中其中一组
+const DRESS = {
+  hanfu:   { label: '青瓷云纱汉服',   tags: ['elegant', 'calm', 'dreamy'],   colorKey: 'green',  collection: 'tea',    color: '#8fd3bd', accent: '#f5efe0', style: '新中式' },
+  lolita:  { label: '草莓奶油洛丽塔', tags: ['cute', 'sweet', 'dreamy'],     colorKey: 'pink',   collection: 'candy',  color: '#ff9fc2', accent: '#fff6ec', style: '洛丽塔' },
+  gothic:  { label: '暗夜蔷薇哥特裙', tags: ['glam', 'elegant', 'dreamy'],   colorKey: 'black',  collection: 'gala',   color: '#2b2233', accent: '#9e2a47', style: '哥特风' },
+  floral:  { label: '法式碎花茶歇裙', tags: ['fresh', 'sweet', 'cute'],      colorKey: 'amber',  collection: 'picnic', color: '#f7d88b', accent: '#b7c9f2', style: '法式田园' },
+  cyber:   { label: '霓虹机能潮酷套', tags: ['sporty', 'fresh', 'glam'],     colorKey: 'blue',   collection: 'sea',    color: '#2b3248', accent: '#36e2ff', style: '赛博机能' },
+  gown:    { label: '星辉梦境晚礼服', tags: ['glam', 'elegant', 'dreamy'],   colorKey: 'purple', collection: 'gala',   color: '#6b56b8', accent: '#e8d8ff', style: '星空礼服' },
+  vintage: { label: '焦糖英伦风衣套', tags: ['preppy', 'cozy', 'elegant'],   colorKey: 'amber',  collection: 'campus', color: '#c48a54', accent: '#5a3e2b', style: '复古学院' },
+  tennis:  { label: '薄荷元气网球套', tags: ['sporty', 'fresh', 'cute'],     colorKey: 'green',  collection: 'sea',    color: '#7bd8b8', accent: '#ffffff', style: '活力运动' },
+};
+
 const HAIR = {
   twin:  { label: '粉色双马尾', tags: ['cute', 'fresh', 'sweet'],   colorKey: 'pink',   collection: 'picnic', color: '#f08cb4' },
   long:  { label: '银紫长直发', tags: ['elegant', 'glam', 'dreamy'], colorKey: 'purple', collection: 'gala',   color: '#c9b6ee' },
@@ -17,21 +28,27 @@ const HAIR = {
 };
 
 const TOP = {
-  sailor: { label: '水手领上衣', tags: ['preppy', 'fresh', 'cozy'],   colorKey: 'blue',   collection: 'campus', color: '#ffffff', accent: '#5b8fd0' },
-  knit:   { label: '麻花针织衫', tags: ['fresh', 'sporty', 'cute'],   colorKey: 'amber',  collection: 'sea',    color: '#f2c063', accent: '#d99f3c' },
-  tee:    { label: '星星印花T', tags: ['cute', 'fresh', 'sweet'],    colorKey: 'white',  collection: 'picnic', color: '#ffffff', accent: '#ffd166' },
-  blouse: { label: '雪纺系带衬衫', tags: ['elegant', 'sweet', 'calm'], colorKey: 'purple', collection: 'tea',    color: '#e3cdf7', accent: '#b18adf' },
-  blazer: { label: '垫肩学院西装', tags: ['elegant', 'glam', 'dreamy'], colorKey: 'black', collection: 'gala',   color: '#7a3040', accent: '#e8bd63' },
-  cami:   { label: '缎面细带吊带', tags: ['cute', 'dreamy', 'sweet'], colorKey: 'red',   collection: 'candy',  color: '#c0284a', accent: '#ff9ec4' },
+  sailor:   { label: '水手领上衣',     tags: ['preppy', 'fresh', 'cozy'],   colorKey: 'blue',   collection: 'campus', color: '#ffffff', accent: '#5b8fd0' },
+  knit:     { label: '麻花针织衫',     tags: ['fresh', 'sporty', 'cute'],   colorKey: 'amber',  collection: 'sea',    color: '#f2c063', accent: '#d99f3c' },
+  tee:      { label: '星星印花T',      tags: ['cute', 'fresh', 'sweet'],    colorKey: 'white',  collection: 'picnic', color: '#ffffff', accent: '#ffd166' },
+  blouse:   { label: '雪纺系带衬衫',   tags: ['elegant', 'sweet', 'calm'],  colorKey: 'purple', collection: 'tea',    color: '#e3cdf7', accent: '#b18adf' },
+  blazer:   { label: '垫肩学院西装',   tags: ['elegant', 'glam', 'dreamy'], colorKey: 'black',  collection: 'gala',   color: '#7a3040', accent: '#e8bd63' },
+  cami:     { label: '缎面细带吊带',   tags: ['cute', 'dreamy', 'sweet'],   colorKey: 'red',    collection: 'candy',  color: '#c0284a', accent: '#ff9ec4' },
+  hoodie:   { label: '奶蓝连帽卫衣',   tags: ['sporty', 'cozy', 'fresh'],   colorKey: 'blue',   collection: 'sea',    color: '#9ec8f0', accent: '#ffffff' },
+  qipao:    { label: '绯红盘扣中式衫', tags: ['elegant', 'sweet', 'cute'],  colorKey: 'red',    collection: 'tea',    color: '#c9384a', accent: '#e8bd63' },
+  leather:  { label: '酷黑机车皮夹克', tags: ['glam', 'sporty', 'cozy'],    colorKey: 'black',  collection: 'gala',   color: '#2c2934', accent: '#c9c6d4' },
+  cardigan: { label: '樱花软糯开衫',   tags: ['sweet', 'cozy', 'calm'],     colorKey: 'pink',   collection: 'picnic', color: '#f9b8cf', accent: '#fff4f8' },
 };
 
 const BOTTOM = {
-  pleat:   { label: '粉色百褶裙', tags: ['cute', 'fresh', 'sweet'],    colorKey: 'pink',   collection: 'picnic', color: '#ff9fbe', accent: '#ffffff' },
-  denim:   { label: '牛仔短裤',   tags: ['fresh', 'sporty', 'cute'],    colorKey: 'blue',   collection: 'sea',    color: '#6b9fd0', accent: '#3f6f9c' },
-  tutu:    { label: '淡紫蓬蓬裙', tags: ['cute', 'dreamy', 'sweet'],   colorKey: 'pink',   collection: 'candy',  color: '#e3b6f0', accent: '#ffffff' },
-  long:    { label: '酒红长纱裙', tags: ['elegant', 'sweet', 'calm'],  colorKey: 'purple', collection: 'tea',    color: '#7e2748', accent: '#efe4ff' },
-  overall: { label: '工装背带裙', tags: ['preppy', 'fresh', 'cozy'],   colorKey: 'green',  collection: 'campus', color: '#6f8f5e', accent: '#e8bd63' },
-  plaid:   { label: '红绿格纹裙', tags: ['elegant', 'glam', 'dreamy'], colorKey: 'red',    collection: 'gala',   color: '#b03a3a', accent: '#3f7a4a' },
+  pleat:   { label: '粉色百褶裙',     tags: ['cute', 'fresh', 'sweet'],    colorKey: 'pink',   collection: 'picnic', color: '#ff9fbe', accent: '#ffffff' },
+  denim:   { label: '牛仔短裤',       tags: ['fresh', 'sporty', 'cute'],   colorKey: 'blue',   collection: 'sea',    color: '#6b9fd0', accent: '#3f6f9c' },
+  tutu:    { label: '淡紫蓬蓬裙',     tags: ['cute', 'dreamy', 'sweet'],   colorKey: 'pink',   collection: 'candy',  color: '#e3b6f0', accent: '#ffffff' },
+  long:    { label: '酒红长纱裙',     tags: ['elegant', 'sweet', 'calm'],  colorKey: 'purple', collection: 'tea',    color: '#7e2748', accent: '#efe4ff' },
+  overall: { label: '工装背带裙',     tags: ['preppy', 'fresh', 'cozy'],   colorKey: 'green',  collection: 'campus', color: '#6f8f5e', accent: '#e8bd63' },
+  plaid:   { label: '红绿格纹裙',     tags: ['elegant', 'glam', 'dreamy'], colorKey: 'red',    collection: 'gala',   color: '#b03a3a', accent: '#3f7a4a' },
+  mamian:  { label: '黛蓝织金马面裙', tags: ['elegant', 'calm', 'glam'],   colorKey: 'blue',   collection: 'tea',    color: '#2d4570', accent: '#e8bd63' },
+  jeans:   { label: '浅蓝微喇牛仔裤', tags: ['fresh', 'preppy', 'cozy'],   colorKey: 'blue',   collection: 'picnic', color: '#8ab4dc', accent: '#567fa8' },
 };
 
 const SHOES = {
@@ -69,6 +86,7 @@ const toItem = (kind) => (map) => Object.fromEntries(
 );
 
 export const CATALOG = {
+  dress: toItem('dress')(DRESS),
   hair: toItem('hair')(HAIR),
   top: toItem('top')(TOP),
   bottom: toItem('bottom')(BOTTOM),
@@ -79,6 +97,7 @@ export const CATALOG = {
 
 // 各部位可用的图层 id（与 assets/doll/layers/L_<部位>_<id>.webp 对应）
 export const LAYER_IDS = {
+  dress: Object.keys(DRESS),
   hair: Object.keys(HAIR),
   top: Object.keys(TOP),
   bottom: Object.keys(BOTTOM),
@@ -87,6 +106,7 @@ export const LAYER_IDS = {
 };
 
 export const SLOTS = [
+  { key: 'dress', label: '套装' },
   { key: 'hair', label: '发型' },
   { key: 'top', label: '上装' },
   { key: 'bottom', label: '下装' },
@@ -97,12 +117,12 @@ export const SLOTS = [
 ];
 
 // 横版三栏：左侧衣橱放「挂衣杆上的衣服」，右侧妆造台放「妆造与场景」
-export const LEFT_SLOTS = ['top', 'bottom', 'shoes', 'hair'];
+export const LEFT_SLOTS = ['dress', 'top', 'bottom', 'shoes', 'hair'];
 export const RIGHT_SLOTS = ['accessory', 'makeup', 'bg'];
 
 // 图例样式：挂衣杆 / 层板 / 抽屉格 —— 决定卡片外套的视觉语言
 export const RAIL_STYLE = {
-  top: 'hanger', bottom: 'hanger', shoes: 'shelf', hair: 'hanger',
+  dress: 'hanger', top: 'hanger', bottom: 'hanger', shoes: 'shelf', hair: 'hanger',
   accessory: 'compart', makeup: 'mirror', bg: 'swatch',
 };
 
@@ -111,7 +131,7 @@ export const THUMB_DIR = './assets/doll/thumbs/';
 export const thumbFor = (slot, id) => `${THUMB_DIR}${slot}_${id}.webp`;
 
 export const DEFAULT_SELECTION = {
-  hair: 'twin', top: 'tee', bottom: 'pleat', shoes: 'canvas', accessory: 'bow', bg: 'heart',
+  dress: null, hair: 'twin', top: 'tee', bottom: 'pleat', shoes: 'canvas', accessory: 'bow', bg: 'heart',
 };
 
 // 妆造：色彩上色（5 组）+ 五官 / 脸型 / 表情 的形变（6 组），与妆造台脸部放大一一对应
@@ -175,51 +195,51 @@ export const MAKEUP = {
     kind: 'shape',
     options: [
       { id: 'oval',  label: '鹅蛋脸',   color: '#f7d7d0', colorKey: 'white',  tags: ['calm'],              desc: '标准自然脸型，百搭', shape: {} },
-      { id: 'slim',  label: '清秀脸',   color: '#f7d7d0', colorKey: 'white',  tags: ['elegant'],           desc: '脸颊微收、下颌轻提，清爽利落', shape: { faceW: -4.5, faceJaw: -4.5, cheekLift: 2.0, lipSx: 0.95 } },
-      { id: 'round', label: '甜圆脸',   color: '#f7d7d0', colorKey: 'pink',   tags: ['cute', 'sweet'],     desc: '脸颊柔和饱满、腮红更显甜', shape: { faceW: 4.5, faceJaw: 4.0, blush: 1.25 } },
-      { id: 'sharp', label: '立体脸',   color: '#f7d7d0', colorKey: 'white',  tags: ['glam', 'elegant'],   desc: '下巴微尖、眉眼更有气场', shape: { faceJaw: -3.5, faceChin: 4.0, eyeTilt: 0.03, browTilt: 0.03 } },
+      { id: 'slim',  label: '清秀脸',   color: '#f7d7d0', colorKey: 'white',  tags: ['elegant'],           desc: '脸颊微收、下颌轻提，清爽利落', shape: { faceW: -6.5, faceJaw: -7, cheekLift: 2.0, lipSx: 0.96 } },
+      { id: 'round', label: '甜圆脸',   color: '#f7d7d0', colorKey: 'pink',   tags: ['cute', 'sweet'],     desc: '脸颊柔和饱满、腮红更显甜', shape: { faceW: 6.5, faceJaw: 6.5, faceChin: -3.0, blush: 1.28 } },
+      { id: 'sharp', label: '立体脸',   color: '#f7d7d0', colorKey: 'white',  tags: ['glam', 'elegant'],   desc: '下巴微尖、眉眼更有气场', shape: { faceW: -3.5, faceJaw: -6.5, faceChin: 5.5, eyeTilt: 0.03, browTilt: 0.03 } },
     ],
   },
   '眼型': {
     kind: 'shape',
     options: [
       { id: 'round', label: '小鹿圆眼', color: '#e7b7d6', colorKey: 'pink',  tags: ['cute'],            desc: '细长而圆润的鹿眼，灵动清澈', shape: {} },
-      { id: 'big',   label: '水汪汪大眼', color: '#e7b7d6', colorKey: 'pink', tags: ['cute', 'dreamy'], desc: '整只眼睛放大，显得天真水灵', shape: { eyeSx: 1.09, eyeSy: 1.11 } },
-      { id: 'cat',   label: '猫眼上挑', color: '#e7b7d6', colorKey: 'purple', tags: ['glam', 'elegant'], desc: '眼尾上扬、眼型微眯，冷艳勾人', shape: { eyeSx: 1.05, eyeSy: 0.92, eyeTilt: 0.13 } },
-      { id: 'puppy', label: '狗狗下垂眼', color: '#e7b7d6', colorKey: 'amber', tags: ['cute', 'calm'],  desc: '眼尾下垂、眼睛圆大，无辜感十足', shape: { eyeSx: 1.03, eyeSy: 1.06, eyeTilt: -0.12 } },
-      { id: 'narrow', label: '丹凤细长眼', color: '#e7b7d6', colorKey: 'red', tags: ['elegant'],       desc: '眼裂变窄拉长，东方古典韵味', shape: { eyeSx: 1.06, eyeSy: 0.87, eyeTilt: 0.07 } },
+      { id: 'big',   label: '水汪汪大眼', color: '#e7b7d6', colorKey: 'pink', tags: ['cute', 'dreamy'], desc: '整只眼睛放大，显得天真水灵', shape: { eyeSx: 1.09, eyeSy: 1.10, eyelidTop: -1.6 } },
+      { id: 'cat',   label: '猫眼上挑', color: '#e7b7d6', colorKey: 'purple', tags: ['glam', 'elegant'], desc: '眼尾上扬、眼型微眯，冷艳勾人', shape: { eyeSx: 1.06, eyeSy: 0.92, eyeTilt: 0.15, eyelidTop: 1.2 } },
+      { id: 'puppy', label: '狗狗下垂眼', color: '#e7b7d6', colorKey: 'amber', tags: ['cute', 'calm'],  desc: '眼尾下垂、眼睛圆大，无辜感十足', shape: { eyeSx: 1.04, eyeSy: 1.07, eyeTilt: -0.15 } },
+      { id: 'narrow', label: '丹凤细长眼', color: '#e7b7d6', colorKey: 'red', tags: ['elegant'],       desc: '眼裂变窄拉长，东方古典韵味', shape: { eyeSx: 1.08, eyeSy: 0.87, eyeTilt: 0.10, eyelidTop: 1.8 } },
     ],
   },
   '眉型': {
     kind: 'shape',
     options: [
       { id: 'soft',     label: '柔和弯眉', color: '#8a6a72', colorKey: 'black', tags: ['calm', 'sweet'],   desc: '眉峰轻挑，温柔自然', shape: { browArch: 1.5 } },
-      { id: 'straight', label: '一字平眉', color: '#8a6a72', colorKey: 'black', tags: ['fresh', 'preppy'], desc: '平直顺滑，干净的学生气', shape: { browSy: 0.95, browArch: -1.8, browLift: 1.2 } },
-      { id: 'arch',     label: '高挑眉',   color: '#8a6a72', colorKey: 'black', tags: ['glam', 'elegant'], desc: '眉峰高挑、眉尾上扬，气场全开', shape: { browArch: 4.0, browTilt: 0.13, browLift: 1.8 } },
-      { id: 'sad',      label: '无辜八字眉', color: '#8a6a72', colorKey: 'black', tags: ['cute', 'cozy'], desc: '眉尾下垂，楚楚可怜', shape: { browTilt: -0.15, browLift: 1.0, browArch: -1.2 } },
-      { id: 'bold',     label: '英气浓眉', color: '#8a6a72', colorKey: 'black', tags: ['sporty', 'preppy'], desc: '眉毛加粗压低，英气飒爽', shape: { browSy: 1.18, browLift: -1.0, browTilt: 0.05 } },
+      { id: 'straight', label: '一字平眉', color: '#8a6a72', colorKey: 'black', tags: ['fresh', 'preppy'], desc: '平直顺滑，干净的学生气', shape: { browArch: -4.0, browTilt: -0.04, browLift: 1.0, browSy: 1.12 } },
+      { id: 'arch',     label: '高挑眉',   color: '#8a6a72', colorKey: 'black', tags: ['glam', 'elegant'], desc: '眉峰高挑、眉尾上扬，气场全开', shape: { browArch: 5.0, browTilt: 0.15, browLift: 2.0, browSy: 0.92 } },
+      { id: 'sad',      label: '无辜八字眉', color: '#8a6a72', colorKey: 'black', tags: ['cute', 'cozy'], desc: '眉尾下垂，楚楚可怜', shape: { browTilt: -0.19, browLift: 1.5, browArch: -2.2 } },
+      { id: 'bold',     label: '英气浓眉', color: '#8a6a72', colorKey: 'black', tags: ['sporty', 'preppy'], desc: '眉毛加粗压低，英气飒爽', shape: { browSy: 1.35, browLift: -1.8, browTilt: 0.08 } },
     ],
   },
   '唇型': {
     kind: 'shape',
     options: [
       { id: 'natural', label: '自然唇', color: '#f2738c', colorKey: 'pink', tags: ['calm'],             desc: '天生唇形，厚薄适中', shape: {} },
-      { id: 'smile',   label: '微笑唇', color: '#f2738c', colorKey: 'pink', tags: ['sweet', 'cute'],    desc: '嘴角自然上扬，不笑也像在笑', shape: { lipSmile: 4.5, lipSx: 1.04, lipSy: 0.97 } },
-      { id: 'pout',    label: '嘟嘟唇', color: '#f2738c', colorKey: 'red',  tags: ['cute', 'dreamy'],   desc: '唇形收小、唇珠嘟起，少女感', shape: { lipSx: 0.88, lipSy: 1.12, lipSmile: -1.5 } },
-      { id: 'full',    label: '饱满唇', color: '#f2738c', colorKey: 'red',  tags: ['glam', 'elegant'],  desc: '唇形加厚加宽，性感饱满', shape: { lipSx: 1.07, lipSy: 1.14 } },
-      { id: 'bow',     label: '唇峰唇', color: '#f2738c', colorKey: 'pink', tags: ['elegant'],          desc: '唇峰明显、唇线清晰', shape: { lipSx: 1.03, lipSy: 0.95, lipSmile: 2.5 } },
+      { id: 'smile',   label: '微笑唇', color: '#f2738c', colorKey: 'pink', tags: ['sweet', 'cute'],    desc: '嘴角自然上扬，不笑也像在笑', shape: { lipSmile: 6.5, lipSx: 1.05, lipSy: 0.97 } },
+      { id: 'pout',    label: '嘟嘟唇', color: '#f2738c', colorKey: 'red',  tags: ['cute', 'dreamy'],   desc: '唇形收小、唇珠嘟起，少女感', shape: { lipSx: 0.86, lipSy: 1.14, lipSmile: -2.0 } },
+      { id: 'full',    label: '饱满唇', color: '#f2738c', colorKey: 'red',  tags: ['glam', 'elegant'],  desc: '唇形加厚加宽，性感饱满', shape: { lipSx: 1.10, lipSy: 1.16 } },
+      { id: 'bow',     label: '唇峰唇', color: '#f2738c', colorKey: 'pink', tags: ['elegant'],          desc: '唇峰明显、唇线清晰', shape: { lipSx: 1.04, lipSy: 1.04, lipSmile: 3.0, lipBow: 1.6 } },
     ],
   },
   '表情': {
     kind: 'shape',
     options: [
       { id: 'calm',  label: '平静',     color: '#f0c7d8', colorKey: 'white',  tags: ['calm'],                     desc: '面无表情，淡定从容', shape: {} },
-      { id: 'smile', label: '甜甜微笑', color: '#ffb3c8', colorKey: 'pink',   tags: ['sweet', 'cute'],            desc: '嘴角轻扬、眉眼柔和，甜甜地笑', shape: { lipSmile: 5.0, lipSy: 1.03, eyeSy: 0.91, cheekLift: 3.0, browLift: 1.5 } },
-      { id: 'happy', label: '开心大笑', color: '#ffd166', colorKey: 'amber',  tags: ['cute', 'sporty'],           desc: '眉眼弯弯、嘴角扬起', shape: { lipSmile: 7.5, lipSy: 1.07, lipSx: 1.04, eyeSy: 0.84, cheekLift: 4.5, browLift: 2.5 } },
-      { id: 'wow',   label: '惊喜',     color: '#ffe08a', colorKey: 'amber',  tags: ['dreamy', 'fresh'],          desc: '眼睛睁大、眉毛微扬、嘴巴微张', shape: { eyeSx: 1.08, eyeSy: 1.12, browLift: 4.5, browArch: 1.5, lipSx: 0.86, lipSy: 1.16, cheekLift: 1.5 } },
-      { id: 'shy',   label: '害羞',     color: '#ffc0cb', colorKey: 'pink',   tags: ['cute', 'sweet'],            desc: '眼神微垂、脸颊泛红，腮红加倍', shape: { eyeSy: 0.89, eyeTilt: -0.09, browTilt: -0.10, lipSmile: 3.5, lipSx: 0.92, cheekLift: 2.5, blush: 1.85 } },
-      { id: 'pouty', label: '小情绪',   color: '#f6a6c1', colorKey: 'pink',   tags: ['cute'],                     desc: '八字眉、嘴角轻撇，气鼓鼓的', shape: { browTilt: -0.15, browLift: -2.5, lipSmile: -5.5, lipSx: 0.90, lipSy: 1.08 } },
-      { id: 'cool',  label: '高冷',     color: '#c9c2e0', colorKey: 'purple', tags: ['elegant', 'glam'],          desc: '眼睛微眯、眉毛微压，生人勿近', shape: { eyeSy: 0.86, browTilt: 0.12, browLift: -2.5, lipSmile: -2.5, blush: 0.55 } },
+      { id: 'smile', label: '甜甜微笑', color: '#ffb3c8', colorKey: 'pink',   tags: ['sweet', 'cute'],            desc: '嘴角轻扬、眉眼柔和，甜甜地笑', shape: { lipSmile: 6.5, lipSx: 1.04, eyelidBot: 3.0, cheekLift: 3.0, browLift: 2.0 } },
+      { id: 'happy', label: '开心大笑', color: '#ffd166', colorKey: 'amber',  tags: ['cute', 'sporty'],           desc: '眉眼弯弯、嘴角扬起', shape: { lipSmile: 10.0, lipSx: 1.08, lipSy: 1.05, eyelidBot: 5.8, cheekLift: 4.5, browLift: 3.0 } },
+      { id: 'wow',   label: '惊喜',     color: '#ffe08a', colorKey: 'amber',  tags: ['dreamy', 'fresh'],          desc: '眼睛睁大、眉毛微扬、嘴巴微张', shape: { eyeSx: 1.07, eyeSy: 1.09, eyelidTop: -2.0, browLift: 5.5, browArch: 2.0, lipSx: 0.85, lipSy: 1.15, cheekLift: 1.5 } },
+      { id: 'shy',   label: '害羞',     color: '#ffc0cb', colorKey: 'pink',   tags: ['cute', 'sweet'],            desc: '眼神微垂、脸颊泛红，腮红加倍', shape: { eyelidTop: 3.2, eyeTilt: -0.07, browTilt: -0.10, browLift: 1.5, lipSmile: 3.5, lipSx: 0.93, cheekLift: 2.5, blush: 1.90 } },
+      { id: 'pouty', label: '小情绪',   color: '#f6a6c1', colorKey: 'pink',   tags: ['cute'],                     desc: '八字眉、嘴角轻撇，气鼓鼓的', shape: { eyelidTop: 2.0, browTilt: -0.16, browLift: -2.5, lipSmile: -5.5, lipSx: 0.89, lipSy: 1.08, faceW: 1.8 } },
+      { id: 'cool',  label: '高冷',     color: '#c9c2e0', colorKey: 'purple', tags: ['elegant', 'glam'],          desc: '眼睛微眯、眉毛微压，生人勿近', shape: { eyelidTop: 4.5, eyeTilt: 0.06, browTilt: 0.10, browLift: -2.0, lipSmile: -2.5, blush: 0.45 } },
     ],
   },
   '换脸': {
