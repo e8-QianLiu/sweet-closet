@@ -19,12 +19,14 @@ const DRESS = {
 };
 
 const HAIR = {
-  twin:  { label: '粉色双马尾', tags: ['cute', 'fresh', 'sweet'],   colorKey: 'pink',   collection: 'picnic', color: '#f08cb4' },
-  long:  { label: '银紫长直发', tags: ['elegant', 'glam', 'dreamy'], colorKey: 'purple', collection: 'gala',   color: '#c9b6ee' },
-  bob:   { label: '深棕波波头', tags: ['preppy', 'fresh', 'cozy'],   colorKey: 'black',  collection: 'campus', color: '#5b4550' },
-  bun:   { label: '亚麻丸子头', tags: ['elegant', 'sweet', 'calm'],  colorKey: 'amber',  collection: 'tea',    color: '#e0c08a' },
-  pony:  { label: '薄荷高马尾', tags: ['fresh', 'sporty', 'cute'],   colorKey: 'blue',   collection: 'sea',    color: '#8fd8bd' },
-  braid: { label: '深蓝侧编发', tags: ['cute', 'dreamy', 'sweet'],  colorKey: 'amber',  collection: 'candy',  color: '#6f7fc4' },
+  twin:  { label: '粉色双马尾',   tags: ['cute', 'fresh', 'sweet'],   colorKey: 'pink',   collection: 'picnic', color: '#f08cb4' },
+  long:  { label: '银紫长直发',   tags: ['elegant', 'glam', 'dreamy'], colorKey: 'purple', collection: 'gala',   color: '#c9b6ee' },
+  bob:   { label: '深棕波波头',   tags: ['preppy', 'fresh', 'cozy'],   colorKey: 'black',  collection: 'campus', color: '#5b4550' },
+  bun:   { label: '亚麻丸子头',   tags: ['elegant', 'sweet', 'calm'],  colorKey: 'amber',  collection: 'tea',    color: '#e0c08a' },
+  pony:  { label: '薄荷高马尾',   tags: ['fresh', 'sporty', 'cute'],   colorKey: 'blue',   collection: 'sea',    color: '#8fd8bd' },
+  braid: { label: '深蓝侧编发',   tags: ['cute', 'dreamy', 'sweet'],   colorKey: 'amber',  collection: 'candy',  color: '#6f7fc4' },
+  hime:  { label: '乌黑姬发直发', tags: ['elegant', 'glam', 'calm'],   colorKey: 'black',  collection: 'tea',    color: '#25222b' },
+  wavy:  { label: '蜜糖大波浪卷', tags: ['sweet', 'dreamy', 'glam'],   colorKey: 'amber',  collection: 'candy',  color: '#c88b52' },
 };
 
 const TOP = {
@@ -49,22 +51,29 @@ const BOTTOM = {
   plaid:   { label: '红绿格纹裙',     tags: ['elegant', 'glam', 'dreamy'], colorKey: 'red',    collection: 'gala',   color: '#b03a3a', accent: '#3f7a4a' },
   mamian:  { label: '黛蓝织金马面裙', tags: ['elegant', 'calm', 'glam'],   colorKey: 'blue',   collection: 'tea',    color: '#2d4570', accent: '#e8bd63' },
   jeans:   { label: '浅蓝微喇牛仔裤', tags: ['fresh', 'preppy', 'cozy'],   colorKey: 'blue',   collection: 'picnic', color: '#8ab4dc', accent: '#567fa8' },
+  cargo:   { label: '机能工装裤',     tags: ['sporty', 'cozy', 'fresh'],   colorKey: 'black',  collection: 'sea',    color: '#3b424c', accent: '#9aa4b2' },
+  lace:    { label: '奶油蕾丝蛋糕裙', tags: ['sweet', 'cute', 'dreamy'],   colorKey: 'white',  collection: 'candy',  color: '#fff4ec', accent: '#f7c6d4' },
 };
 
 const SHOES = {
-  canvas: { label: '白色帆布鞋', tags: ['cute', 'fresh', 'sweet'],    colorKey: 'white', collection: 'picnic', color: '#ffffff' },
-  mary:   { label: '黑色玛丽珍', tags: ['preppy', 'fresh', 'cozy'],   colorKey: 'black', collection: 'campus', color: '#3a3340' },
-  sneak:  { label: '拼色运动鞋', tags: ['fresh', 'sporty', 'cute'],   colorKey: 'blue',  collection: 'sea',    color: '#ff8f6b' },
-  boot:   { label: '黑色过膝长靴', tags: ['elegant', 'sweet', 'calm'], colorKey: 'purple', collection: 'tea',   color: '#4a3b52' },
-  heel:   { label: '红色细跟高跟', tags: ['elegant', 'glam', 'dreamy'], colorKey: 'gold', collection: 'gala',  color: '#c0392f' },
+  canvas:      { label: '白色帆布鞋',   tags: ['cute', 'fresh', 'sweet'],    colorKey: 'white',  collection: 'picnic', color: '#ffffff' },
+  mary:        { label: '黑色玛丽珍',   tags: ['preppy', 'fresh', 'cozy'],   colorKey: 'black',  collection: 'campus', color: '#3a3340' },
+  sneak:       { label: '拼色运动鞋',   tags: ['fresh', 'sporty', 'cute'],   colorKey: 'blue',   collection: 'sea',    color: '#ff8f6b' },
+  boot:        { label: '黑色过膝长靴', tags: ['elegant', 'sweet', 'calm'],  colorKey: 'purple', collection: 'tea',    color: '#4a3b52' },
+  heel:        { label: '红色细跟高跟', tags: ['elegant', 'glam', 'dreamy'], colorKey: 'gold',   collection: 'gala',   color: '#c0392f' },
+  embroidered: { label: '云纹绣花鞋',   tags: ['elegant', 'calm', 'sweet'],  colorKey: 'green',  collection: 'tea',    color: '#cde6dc' },
+  lolita_shoe: { label: '蝴蝶结玛丽珍', tags: ['cute', 'sweet', 'dreamy'],   colorKey: 'pink',   collection: 'candy',  color: '#f9a8c4' },
+  martin:      { label: '酷黑马丁靴',   tags: ['glam', 'sporty', 'cozy'],    colorKey: 'black',  collection: 'gala',   color: '#2b2832' },
 };
 
 const ACCESSORY = {
-  bow:   { label: '粉色大蝴蝶结', tags: ['cute', 'fresh', 'sweet'],    colorKey: 'pink',  collection: 'picnic', color: '#ff6b8a' },
-  glass: { label: '金丝圆框眼镜', tags: ['preppy', 'fresh', 'cozy'],   colorKey: 'black', collection: 'campus', color: '#e8bd63' },
-  berry: { label: '草莓发箍',     tags: ['fresh', 'sporty', 'cute'],   colorKey: 'red',   collection: 'sea',    color: '#ff5d73' },
-  beret: { label: '黑色羊毛贝雷帽', tags: ['elegant', 'sweet', 'calm'], colorKey: 'black', collection: 'tea',   color: '#2f2a38' },
-  crown: { label: '缀钻小皇冠',   tags: ['elegant', 'glam', 'dreamy'],  colorKey: 'gold',  collection: 'gala',   color: '#e8bd63' },
+  bow:       { label: '粉色大蝴蝶结',   tags: ['cute', 'fresh', 'sweet'],    colorKey: 'pink',  collection: 'picnic', color: '#ff6b8a' },
+  glass:     { label: '金丝圆框眼镜',   tags: ['preppy', 'fresh', 'cozy'],   colorKey: 'black', collection: 'campus', color: '#e8bd63' },
+  berry:     { label: '草莓发箍',       tags: ['fresh', 'sporty', 'cute'],   colorKey: 'red',   collection: 'sea',    color: '#ff5d73' },
+  beret:     { label: '黑色羊毛贝雷帽', tags: ['elegant', 'sweet', 'calm'],  colorKey: 'black', collection: 'tea',    color: '#2f2a38' },
+  crown:     { label: '缀钻小皇冠',     tags: ['elegant', 'glam', 'dreamy'], colorKey: 'gold',  collection: 'gala',   color: '#e8bd63' },
+  hairpin:   { label: '珍珠步摇发簪',   tags: ['elegant', 'calm', 'dreamy'], colorKey: 'gold',  collection: 'tea',    color: '#ebd08a' },
+  headphone: { label: '霓虹猫耳耳机',   tags: ['sporty', 'fresh', 'cute'],   colorKey: 'blue',  collection: 'sea',    color: '#7be4ff' },
 };
 
 const BG = {

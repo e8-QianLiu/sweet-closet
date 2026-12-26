@@ -35,7 +35,10 @@
       <section id='challengePanel' aria-label='当前主题委托'>
         <div class='challenge-head'>
           <div class='challenge-title'><span id='levelNo'>01</span><strong id='challengeTitle'>草莓园野餐</strong></div>
-          <span id='targetChip' class='target-chip'>目标 72</span>
+          <div class='challenge-head-right'>
+            <span id='targetChip' class='target-chip'>目标 72</span>
+            <button id='challengeToggle' class='challenge-toggle' type='button' aria-expanded='false' aria-label='展开委托详情'>详情 ▾</button>
+          </div>
         </div>
         <p id='challengeStory'></p>
         <div class='challenge-meta'>
@@ -55,6 +58,7 @@
         <div id='stageTools' class='stage-tools'>
           <button id='zoomBtn' class='round-tool' aria-label='妆造台特写'>🔍 妆造</button>
           <button id='resetView' class='round-tool' aria-label='复位视角'>🎯</button>
+          <button id='toggleDrawer' class='round-tool mobile-only-tool' type='button' aria-label='收起衣橱'>⌄ 收起</button>
         </div>
         <div id='dragHint' class='drag-hint'>✨ 妆容页会自动放大脸部</div>
         <div id='sparkle' aria-hidden='true'></div>
@@ -81,6 +85,9 @@
       <nav id='vanityTabs' role='tablist' aria-label='妆造分类'></nav>
       <div id='vanityItems' class='drawer' aria-label='妆造选项'></div>
     </aside>
+
+    <!-- ============ 手机端：统一底部 8 分类栏 ============ -->
+    <nav id='mobileTabs' class='mobile-tabs' role='tablist' aria-label='全部换装分类'></nav>
   </main>
 
   <p id='hud' aria-live='off'></p>
@@ -113,7 +120,7 @@
       <p id='card-sub'>读懂委托里的线索，为她挑好服装与妆容</p>
       <button id='start'>开始挑战</button>
     </div>
-    <p class='card-foot'>6 个主题委托 · 42 款多风格服装与套装 · 11 组妆造（色彩 / 五官 / 表情）· 隐藏属性推理</p>
+    <p class='card-foot'>6 个主题委托 · 51 款多风格服装与套装 · 11 组妆造（色彩 / 五官 / 表情）· 隐藏属性推理</p>
   </section>
 </div>
 <script type='module' src='./client.js'></script>

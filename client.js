@@ -17,6 +17,8 @@ const el = {
   mute: $('#mute'), theme: $('#theme'), card: $('#card'), start: $('#start'), hud: $('#hud'),
   toast: $('#toast'), sparkle: $('#sparkle'), counter: $('#counter'), fallback: $('#sceneFallback'),
   zoomBtn: $('#zoomBtn'), resetView: $('#resetView'),
+  toggleDrawer: $('#toggleDrawer'), mobileTabs: $('#mobileTabs'),
+  challengePanel: $('#challengePanel'), challengeToggle: $('#challengeToggle'),
   modeChallenge: $('#modeChallenge'), modeFree: $('#modeFree'),
   levelNo: $('#levelNo'), challengeTitle: $('#challengeTitle'), challengeStory: $('#challengeStory'),
   targetChip: $('#targetChip'), challengeTags: $('#challengeTags'), paletteRow: $('#paletteRow'), hintLine: $('#hintLine'),
@@ -31,6 +33,7 @@ const THEMES = {
   dusk:  { accent: '#6f63c9', accent2: '#b9a3ef', ink: '#3b3266', label: '🌙 暮光' },
   cream: { accent: '#cf8a44', accent2: '#f6d3a0', ink: '#6a4820', label: '🍮 奶油' },
 };
+const COLOR_NAME = { pink: '粉', blue: '蓝', purple: '紫', green: '绿', amber: '暖黄', white: '白', black: '黑', red: '红', gold: '金' };
 const GLYPH = { dress: '👗', hair: '💇', top: '👚', bottom: '👖', shoes: '👟', accessory: '🎀', makeup: '💄', bg: '🖼️' };
 const CONFIG = { sparkleCount: 18, toastMs: 1500 };
 const STORE = 'om-sweet-closet-3d-v1';
@@ -46,6 +49,8 @@ let makeupGroup = '唇色';
 let closetSlot = 'dress';
 let vanitySlot = 'accessory';
 let activeSlot = 'dress';
+let drawerCollapsed = false;
+let challengeExpanded = false;
 let theme = 'sweet';
 let mode = 'challenge';
 let challengeIndex = 0;
@@ -145,6 +150,7 @@ function applyTheme() {
 function setMode(next) {
   if (next !== 'challenge' && next !== 'free') return;
   mode = next; result = null; revealedHint = false; hintPick = null;
+  setChallengeExpanded(false);
   el.overlay.hidden = true;
   el.game.classList.toggle('mode-challenge', mode === 'challenge');
   el.game.classList.toggle('mode-free', mode === 'free');
@@ -152,7 +158,7 @@ function setMode(next) {
   el.modeFree.classList.toggle('active', mode === 'free');
   el.modeChallenge.setAttribute('aria-selected', String(mode === 'challenge'));
   el.modeFree.setAttribute('aria-selected', String(mode === 'free'));
-  renderChallenge(); paintTabs(); paintItems(); save(); audio.tab();
+  renderChallenge(); syncMobilePanel(); paintTabs(); paintItems(); save(); audio.tab();
 }
 function renderChallenge() {
   const c = challenge();
@@ -163,8 +169,43 @@ function renderChallenge() {
   const tags = c.visibleTags.map((t) => `<span class='tag'>${TAGS[t] || t}</span>`).join('');
   const hidden = revealedHint ? `<span class='tag'>${TAGS[c.hiddenTag]}</span>` : `<span class='tag ghost'>隐藏线索 ?</span>`;
   el.challengeTags.innerHTML = `<span class='tag-label'>属性</span>${tags}${hidden}`;
-  el.paletteRow.innerHTML = `<span class='tag-label'>配色</span>${c.palette.map((p) => `<span class='tag'><i class='dot' style='background:${COLOR_HEX[p] || '#fff'}'></i>${TAGS[p] || p}</span>`).join('')}`;
+  el.paletteRow.innerHTML = `<span class='tag-label'>配色</span>${c.palette.map((p) => `<span class='tag'><i class='dot' style='background:${COLOR_HEX[p] || '#fff'}'></i>${COLOR_NAME[p] || TAGS[p] || p}</span>`).join('')}`;
   el.hintLine.textContent = revealedHint ? `💡 ${c.hint}` : '';
+}
+function syncMobilePanel() {
+  el.game.classList.toggle('mobile-vanity', RIGHT_SLOTS.includes(activeSlot));
+}
+function setDrawerCollapsed(collapsed) {
+  drawerCollapsed = !!collapsed;
+  el.game.classList.toggle('drawer-collapsed', drawerCollapsed);
+  if (el.toggleDrawer) {
+    el.toggleDrawer.textContent = drawerCollapsed ? '⌃ 换装' : '⌄ 收起';
+    el.toggleDrawer.setAttribute('aria-label', drawerCollapsed ? '展开衣橱' : '收起衣橱');
+  }
+  requestAnimationFrame(() => doll && doll.render(true));
+}
+function setChallengeExpanded(expanded) {
+  challengeExpanded = !!expanded;
+  if (el.challengePanel) el.challengePanel.classList.toggle('expanded', challengeExpanded);
+  if (el.challengeToggle) {
+    el.challengeToggle.textContent = challengeExpanded ? '收起 ▴' : '详情 ▾';
+    el.challengeToggle.setAttribute('aria-expanded', String(challengeExpanded));
+    el.challengeToggle.setAttribute('aria-label', challengeExpanded ? '收起委托详情' : '展开委托详情');
+  }
+}
+function selectSlot(key, silent = false) {
+  const wasFace = !!doll && doll.view === 'face';
+  if (LEFT_SLOTS.includes(key)) closetSlot = key; else vanitySlot = key;
+  activeSlot = key; hintPick = null;
+  if (!silent) audio.tab();
+  setDrawerCollapsed(false);
+  // 选中妆容 → 切到妆造台特写；换配饰时若本来在看脸则保留特写；
+  // 切回衣服/发型/场景时自动回到全身视图，避免手机端卡在脸部放大。
+  if (key === 'makeup') { setStageView('face'); flashDragHint(); }
+  else if (key === 'accessory') { hideDragHint(); if (!wasFace) setStageView('full'); }
+  else { hideDragHint(); setStageView('full'); }
+  syncMobilePanel();
+  paintTabs(); paintItems();
 }
 function setStageView(view) {
   if (!doll) return;
@@ -191,31 +232,26 @@ function paintTabs() {
   // 左右两栏各管各的分类：点哪边的标签，就只切换那一栏的货品，
   // 另一栏保持原样 —— 就像真的站在衣橱前，左边挂着衣服，右边摆着妆造。
   const build = (host, keys, current) => {
+    if (!host) return;
     host.innerHTML = '';
     for (const key of keys) {
       const s = SLOTS.find((x) => x.key === key);
       if (!s) continue;
       const b = document.createElement('button');
-      b.className = 'tab' + (key === current ? ' active' : '');
+      const isActive = key === current;
+      b.className = 'tab' + (isActive ? ' active' : '');
       b.textContent = `${GLYPH[s.key] || ''} ${s.label}`.trim();
       b.dataset.slot = s.key;
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', String(isActive));
       b.setAttribute('aria-label', `分类：${s.label}`);
-      b.addEventListener('click', () => {
-        const wasFace = !!doll && doll.view === 'face';
-        if (LEFT_SLOTS.includes(key)) closetSlot = key; else vanitySlot = key;
-        activeSlot = key; hintPick = null; audio.tab();
-        // 选中妆容 → 切到妆造台特写；选中发型 → 回到全身（双马尾要能看全）；
-        // 换衣服时若本来在看脸，就保留脸部特写，这样能一边看妆容一边调衣服。
-        if (key === 'makeup') { setStageView('face'); flashDragHint(); }
-        else if (key === 'hair') { hideDragHint(); setStageView('full'); }
-        else { hideDragHint(); if (!wasFace) setStageView('full'); }
-        paintTabs(); paintItems();
-      });
+      b.addEventListener('click', () => selectSlot(key));
       host.appendChild(b);
     }
   };
   build(el.closetTabs, LEFT_SLOTS, closetSlot);
   build(el.vanityTabs, RIGHT_SLOTS, vanitySlot);
+  build(el.mobileTabs, [...LEFT_SLOTS, ...RIGHT_SLOTS], activeSlot);
 }
 
 // 单品图例：直接显示与预览同像素的真实缩略图，一眼可见效果，无需逐个试穿
@@ -513,6 +549,7 @@ function retry() {
 function nextChallenge() {
   if (challengeIndex + 1 >= CHALLENGES.length || unlocked <= challengeIndex + 1) return;
   challengeIndex++; result = null; revealedHint = false; hintPick = null;
+  setChallengeExpanded(false);
   el.overlay.hidden = true;
   renderChallenge(); paintTabs(); paintItems(); save(); audio.star();
   toast(`新委托：${challenge().title}`);
@@ -534,6 +571,7 @@ function setLevel(action) {
   if (idx === null) return false;
   challengeIndex = Math.max(0, Math.min(CHALLENGES.length - 1, idx));
   result = null; revealedHint = false; hintPick = null;
+  setChallengeExpanded(false);
   el.overlay.hidden = true;
   renderChallenge(); paintTabs(); paintItems(); save();
   return true;
@@ -546,7 +584,7 @@ function cycleZoom() {
   toast(next === 'face' ? '妆造台：脸部特写' : '舞台：全身造型');
 }
 function resetView() {
-  setStageView(vanitySlot === 'makeup' || closetSlot === 'makeup' ? 'face' : 'full');
+  setStageView(activeSlot === 'makeup' ? 'face' : 'full');
   toast('视角已复位');
 }
 
@@ -659,6 +697,16 @@ el.mute.addEventListener('click', toggleMute);
 el.theme.addEventListener('click', cycleTheme);
 el.zoomBtn.addEventListener('click', () => { cycleZoom(); audio.tab(); });
 el.resetView.addEventListener('click', () => { resetView(); audio.tab(); });
+if (el.toggleDrawer) el.toggleDrawer.addEventListener('click', () => { setDrawerCollapsed(!drawerCollapsed); audio.tab(); });
+if (el.challengeToggle) el.challengeToggle.addEventListener('click', (e) => {
+  e.stopPropagation(); setChallengeExpanded(!challengeExpanded); audio.tab();
+});
+const challengeHead = el.challengePanel && el.challengePanel.querySelector('.challenge-head');
+if (challengeHead) challengeHead.addEventListener('click', () => {
+  if (el.challengeToggle && getComputedStyle(el.challengeToggle).display !== 'none') {
+    setChallengeExpanded(!challengeExpanded); audio.tab();
+  }
+});
 addEventListener('keydown', (e) => {
   if (['Space', 'Enter'].includes(e.code) && phase === 'loading') { e.preventDefault(); begin(); return; }
   if (e.code === 'Enter' && phase === 'playing' && mode === 'challenge' && el.overlay.hidden) { e.preventDefault(); submit(); return; }
@@ -729,15 +777,10 @@ window.__omGame = {
           makeupGroup = MAKEUP_FAMILIES.find((f) => f.key === action.family).groups[0];
         }
         if (action.group && MAKEUP[action.group]) { makeupGroup = action.group; makeupFamily = familyOf(action.group); }
-        paintItems(); break;
+        vanitySlot = 'makeup'; activeSlot = 'makeup';
+        setDrawerCollapsed(false); syncMobilePanel(); paintTabs(); paintItems(); break;
       case 'tab': if (SLOTS.some((s) => s.key === action.slot)) {
-        const key = action.slot;
-        if (LEFT_SLOTS.includes(key)) closetSlot = key; else vanitySlot = key;
-        activeSlot = key; hintPick = null;
-        if (key === 'makeup') { setStageView('face'); flashDragHint(); }
-        else if (key === 'hair') setStageView('full');
-        else setStageView('full');
-        paintTabs(); paintItems();
+        selectSlot(action.slot, true);
       } break;
       case 'random': shuffle(); break;
       case 'reset': reset(); break;
