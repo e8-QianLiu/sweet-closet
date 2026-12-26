@@ -8,14 +8,16 @@ export const COLOR_HEX = {
 
 // 三大属性标签集合，每件单品覆盖一组，挑战要求命中其中一组
 const DRESS = {
-  hanfu:   { label: '青瓷云纱汉服',   tags: ['elegant', 'calm', 'dreamy'],   colorKey: 'green',  collection: 'tea',    color: '#8fd3bd', accent: '#f5efe0', style: '新中式' },
-  lolita:  { label: '草莓奶油洛丽塔', tags: ['cute', 'sweet', 'dreamy'],     colorKey: 'pink',   collection: 'candy',  color: '#ff9fc2', accent: '#fff6ec', style: '洛丽塔' },
-  gothic:  { label: '暗夜蔷薇哥特裙', tags: ['glam', 'elegant', 'dreamy'],   colorKey: 'black',  collection: 'gala',   color: '#2b2233', accent: '#9e2a47', style: '哥特风' },
-  floral:  { label: '法式碎花茶歇裙', tags: ['fresh', 'sweet', 'cute'],      colorKey: 'amber',  collection: 'picnic', color: '#f7d88b', accent: '#b7c9f2', style: '法式田园' },
-  cyber:   { label: '霓虹机能潮酷套', tags: ['sporty', 'fresh', 'glam'],     colorKey: 'blue',   collection: 'sea',    color: '#2b3248', accent: '#36e2ff', style: '赛博机能' },
-  gown:    { label: '星辉梦境晚礼服', tags: ['glam', 'elegant', 'dreamy'],   colorKey: 'purple', collection: 'gala',   color: '#6b56b8', accent: '#e8d8ff', style: '星空礼服' },
-  vintage: { label: '焦糖英伦风衣套', tags: ['preppy', 'cozy', 'elegant'],   colorKey: 'amber',  collection: 'campus', color: '#c48a54', accent: '#5a3e2b', style: '复古学院' },
-  tennis:  { label: '薄荷元气网球套', tags: ['sporty', 'fresh', 'cute'],     colorKey: 'green',  collection: 'sea',    color: '#7bd8b8', accent: '#ffffff', style: '活力运动' },
+  hanfu:      { label: '青瓷云纱汉服',   tags: ['elegant', 'calm', 'dreamy'],   colorKey: 'green',  collection: 'tea',    color: '#8fd3bd', accent: '#f5efe0', style: '新中式' },
+  lolita:     { label: '草莓奶油洛丽塔', tags: ['cute', 'sweet', 'dreamy'],     colorKey: 'pink',   collection: 'candy',  color: '#ff9fc2', accent: '#fff6ec', style: '洛丽塔' },
+  gothic:     { label: '暗夜蔷薇哥特裙', tags: ['glam', 'elegant', 'dreamy'],   colorKey: 'black',  collection: 'gala',   color: '#2b2233', accent: '#9e2a47', style: '哥特风' },
+  floral:     { label: '法式碎花茶歇裙', tags: ['fresh', 'sweet', 'cute'],      colorKey: 'amber',  collection: 'picnic', color: '#f7d88b', accent: '#b7c9f2', style: '法式田园' },
+  cyber:      { label: '霓虹机能潮酷套', tags: ['sporty', 'fresh', 'glam'],     colorKey: 'blue',   collection: 'sea',    color: '#2b3248', accent: '#36e2ff', style: '赛博机能' },
+  gown:       { label: '星辉梦境晚礼服', tags: ['glam', 'elegant', 'dreamy'],   colorKey: 'purple', collection: 'gala',   color: '#6b56b8', accent: '#e8d8ff', style: '星空礼服' },
+  vintage:    { label: '焦糖英伦风衣套', tags: ['preppy', 'cozy', 'elegant'],   colorKey: 'amber',  collection: 'campus', color: '#c48a54', accent: '#5a3e2b', style: '复古学院' },
+  tennis:     { label: '薄荷元气网球套', tags: ['sporty', 'fresh', 'cute'],     colorKey: 'green',  collection: 'sea',    color: '#7bd8b8', accent: '#ffffff', style: '活力运动' },
+  silkgrad:   { label: '紫蓝渐变丝绸裙', tags: ['dreamy', 'elegant', 'glam'],   colorKey: 'purple', collection: 'gala',   color: '#a994e8', accent: '#7bc3f5', style: '梦幻礼服' },
+  lemonwhite: { label: '淡黄白双拼短裙', tags: ['fresh', 'cute', 'sweet'],      colorKey: 'amber',  collection: 'picnic', color: '#f9eb9c', accent: '#ffffff', style: '清新学院' },
 };
 
 const HAIR = {
@@ -30,29 +32,34 @@ const HAIR = {
 };
 
 const TOP = {
-  sailor:   { label: '水手领上衣',     tags: ['preppy', 'fresh', 'cozy'],   colorKey: 'blue',   collection: 'campus', color: '#ffffff', accent: '#5b8fd0' },
-  knit:     { label: '麻花针织衫',     tags: ['fresh', 'sporty', 'cute'],   colorKey: 'amber',  collection: 'sea',    color: '#f2c063', accent: '#d99f3c' },
-  tee:      { label: '星星印花T',      tags: ['cute', 'fresh', 'sweet'],    colorKey: 'white',  collection: 'picnic', color: '#ffffff', accent: '#ffd166' },
-  blouse:   { label: '雪纺系带衬衫',   tags: ['elegant', 'sweet', 'calm'],  colorKey: 'purple', collection: 'tea',    color: '#e3cdf7', accent: '#b18adf' },
-  blazer:   { label: '垫肩学院西装',   tags: ['elegant', 'glam', 'dreamy'], colorKey: 'black',  collection: 'gala',   color: '#7a3040', accent: '#e8bd63' },
-  cami:     { label: '缎面细带吊带',   tags: ['cute', 'dreamy', 'sweet'],   colorKey: 'red',    collection: 'candy',  color: '#c0284a', accent: '#ff9ec4' },
-  hoodie:   { label: '奶蓝连帽卫衣',   tags: ['sporty', 'cozy', 'fresh'],   colorKey: 'blue',   collection: 'sea',    color: '#9ec8f0', accent: '#ffffff' },
-  qipao:    { label: '绯红盘扣中式衫', tags: ['elegant', 'sweet', 'cute'],  colorKey: 'red',    collection: 'tea',    color: '#c9384a', accent: '#e8bd63' },
-  leather:  { label: '酷黑机车皮夹克', tags: ['glam', 'sporty', 'cozy'],    colorKey: 'black',  collection: 'gala',   color: '#2c2934', accent: '#c9c6d4' },
-  cardigan: { label: '樱花软糯开衫',   tags: ['sweet', 'cozy', 'calm'],     colorKey: 'pink',   collection: 'picnic', color: '#f9b8cf', accent: '#fff4f8' },
+  sailor:     { label: '水手领上衣',     tags: ['preppy', 'fresh', 'cozy'],   colorKey: 'blue',   collection: 'campus', color: '#ffffff', accent: '#5b8fd0' },
+  knit:       { label: '麻花针织衫',     tags: ['fresh', 'sporty', 'cute'],   colorKey: 'amber',  collection: 'sea',    color: '#f2c063', accent: '#d99f3c' },
+  tee:        { label: '星星印花T',      tags: ['cute', 'fresh', 'sweet'],    colorKey: 'white',  collection: 'picnic', color: '#ffffff', accent: '#ffd166' },
+  blouse:     { label: '雪纺系带衬衫',   tags: ['elegant', 'sweet', 'calm'],  colorKey: 'purple', collection: 'tea',    color: '#e3cdf7', accent: '#b18adf' },
+  blazer:     { label: '垫肩学院西装',   tags: ['elegant', 'glam', 'dreamy'], colorKey: 'black',  collection: 'gala',   color: '#7a3040', accent: '#e8bd63' },
+  cami:       { label: '缎面细带吊带',   tags: ['cute', 'dreamy', 'sweet'],   colorKey: 'red',    collection: 'candy',  color: '#c0284a', accent: '#ff9ec4' },
+  hoodie:     { label: '奶蓝连帽卫衣',   tags: ['sporty', 'cozy', 'fresh'],   colorKey: 'blue',   collection: 'sea',    color: '#9ec8f0', accent: '#ffffff' },
+  qipao:      { label: '绯红盘扣中式衫', tags: ['elegant', 'sweet', 'cute'],  colorKey: 'red',    collection: 'tea',    color: '#c9384a', accent: '#e8bd63' },
+  leather:    { label: '酷黑机车皮夹克', tags: ['glam', 'sporty', 'cozy'],    colorKey: 'black',  collection: 'gala',   color: '#2c2934', accent: '#c9c6d4' },
+  cardigan:   { label: '樱花软糯开衫',   tags: ['sweet', 'cozy', 'calm'],     colorKey: 'pink',   collection: 'picnic', color: '#f9b8cf', accent: '#fff4f8' },
+  creamknit:  { label: '米白针织短毛衣', tags: ['cozy', 'sweet', 'calm'],     colorKey: 'white',  collection: 'picnic', color: '#f6efe2', accent: '#dfd2bc' },
+  dollcollar: { label: '浅灰娃娃领衬衫', tags: ['preppy', 'cute', 'fresh'],   colorKey: 'white',  collection: 'campus', color: '#d4d7de', accent: '#ffffff' },
 };
 
 const BOTTOM = {
-  pleat:   { label: '粉色百褶裙',     tags: ['cute', 'fresh', 'sweet'],    colorKey: 'pink',   collection: 'picnic', color: '#ff9fbe', accent: '#ffffff' },
-  denim:   { label: '牛仔短裤',       tags: ['fresh', 'sporty', 'cute'],   colorKey: 'blue',   collection: 'sea',    color: '#6b9fd0', accent: '#3f6f9c' },
-  tutu:    { label: '淡紫蓬蓬裙',     tags: ['cute', 'dreamy', 'sweet'],   colorKey: 'pink',   collection: 'candy',  color: '#e3b6f0', accent: '#ffffff' },
-  long:    { label: '酒红长纱裙',     tags: ['elegant', 'sweet', 'calm'],  colorKey: 'purple', collection: 'tea',    color: '#7e2748', accent: '#efe4ff' },
-  overall: { label: '工装背带裙',     tags: ['preppy', 'fresh', 'cozy'],   colorKey: 'green',  collection: 'campus', color: '#6f8f5e', accent: '#e8bd63' },
-  plaid:   { label: '红绿格纹裙',     tags: ['elegant', 'glam', 'dreamy'], colorKey: 'red',    collection: 'gala',   color: '#b03a3a', accent: '#3f7a4a' },
-  mamian:  { label: '黛蓝织金马面裙', tags: ['elegant', 'calm', 'glam'],   colorKey: 'blue',   collection: 'tea',    color: '#2d4570', accent: '#e8bd63' },
-  jeans:   { label: '浅蓝微喇牛仔裤', tags: ['fresh', 'preppy', 'cozy'],   colorKey: 'blue',   collection: 'picnic', color: '#8ab4dc', accent: '#567fa8' },
-  cargo:   { label: '机能工装裤',     tags: ['sporty', 'cozy', 'fresh'],   colorKey: 'black',  collection: 'sea',    color: '#3b424c', accent: '#9aa4b2' },
-  lace:    { label: '奶油蕾丝蛋糕裙', tags: ['sweet', 'cute', 'dreamy'],   colorKey: 'white',  collection: 'candy',  color: '#fff4ec', accent: '#f7c6d4' },
+  pleat:      { label: '粉色百褶裙',     tags: ['cute', 'fresh', 'sweet'],    colorKey: 'pink',   collection: 'picnic', color: '#ff9fbe', accent: '#ffffff' },
+  denim:      { label: '牛仔短裤',       tags: ['fresh', 'sporty', 'cute'],   colorKey: 'blue',   collection: 'sea',    color: '#6b9fd0', accent: '#3f6f9c' },
+  tutu:       { label: '淡紫蓬蓬裙',     tags: ['cute', 'dreamy', 'sweet'],   colorKey: 'pink',   collection: 'candy',  color: '#e3b6f0', accent: '#ffffff' },
+  long:       { label: '酒红长纱裙',     tags: ['elegant', 'sweet', 'calm'],  colorKey: 'purple', collection: 'tea',    color: '#7e2748', accent: '#efe4ff' },
+  overall:    { label: '工装背带裙',     tags: ['preppy', 'fresh', 'cozy'],   colorKey: 'green',  collection: 'campus', color: '#6f8f5e', accent: '#e8bd63' },
+  plaid:      { label: '红绿格纹裙',     tags: ['elegant', 'glam', 'dreamy'], colorKey: 'red',    collection: 'gala',   color: '#b03a3a', accent: '#3f7a4a' },
+  mamian:     { label: '黛蓝织金马面裙', tags: ['elegant', 'calm', 'glam'],   colorKey: 'blue',   collection: 'tea',    color: '#2d4570', accent: '#e8bd63' },
+  jeans:      { label: '浅蓝微喇牛仔裤', tags: ['fresh', 'preppy', 'cozy'],   colorKey: 'blue',   collection: 'picnic', color: '#8ab4dc', accent: '#567fa8' },
+  cargo:      { label: '机能工装裤',     tags: ['sporty', 'cozy', 'fresh'],   colorKey: 'black',  collection: 'sea',    color: '#3b424c', accent: '#9aa4b2' },
+  lace:       { label: '奶油蕾丝蛋糕裙', tags: ['sweet', 'cute', 'dreamy'],   colorKey: 'white',  collection: 'candy',  color: '#fff4ec', accent: '#f7c6d4' },
+  greypants:  { label: '灰色阔腿长裤',   tags: ['preppy', 'cozy', 'calm'],    colorKey: 'black',  collection: 'campus', color: '#90959f', accent: '#6b707a' },
+  plaidpants: { label: '黑格纹阔腿裤',   tags: ['preppy', 'glam', 'cozy'],    colorKey: 'black',  collection: 'gala',   color: '#2b2c33', accent: '#c9ccd4' },
+  starpants:  { label: '奶白星纹棕边裤', tags: ['cute', 'cozy', 'sweet'],     colorKey: 'white',  collection: 'picnic', color: '#faf3e6', accent: '#8b5a3c' },
 };
 
 const SHOES = {

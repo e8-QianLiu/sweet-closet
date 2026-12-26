@@ -49,5 +49,12 @@
  "accessory:beret": "accessory_beret.webp",
  "accessory:crown": "accessory_crown.webp",
  "accessory:hairpin": "accessory_hairpin.webp",
- "accessory:headphone": "accessory_headphone.webp"
+ "accessory:headphone": "accessory_headphone.webp",
+ "top:creamknit": "top_creamknit.webp",
+ "top:dollcollar": "top_dollcollar.webp",
+ "bottom:greypants": "bottom_greypants.webp",
+ "bottom:plaidpants": "bottom_plaidpants.webp",
+ "bottom:starpants": "bottom_starpants.webp",
+ "dress:silkgrad": "dress_silkgrad.webp",
+ "dress:lemonwhite": "dress_lemonwhite.webp"
 }

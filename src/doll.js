@@ -811,10 +811,10 @@ export function createDoll(canvas) {
     if (st.selection.dress && st.selection.dress !== 'none') {
       return ['shoes', 'dress', 'hair', 'accessory'];
     }
-    if (st.selection.bottom === 'overall' && !['blazer', 'knit', 'leather', 'cardigan', 'hoodie'].includes(st.selection.top)) {
+    if (st.selection.bottom === 'overall' && !['blazer', 'knit', 'leather', 'cardigan', 'hoodie', 'creamknit'].includes(st.selection.top)) {
       return ['shoes', 'top', 'bottom', 'hair', 'accessory'];
     }
-    if (['long', 'mamian', 'jeans', 'cargo'].includes(st.selection.bottom) || st.selection.shoes === 'boot') {
+    if (['long', 'mamian', 'jeans', 'cargo', 'greypants', 'plaidpants', 'starpants'].includes(st.selection.bottom) || st.selection.shoes === 'boot') {
       return ['shoes', 'bottom', 'top', 'hair', 'accessory'];
     }
     return ['bottom', 'shoes', 'top', 'hair', 'accessory'];
