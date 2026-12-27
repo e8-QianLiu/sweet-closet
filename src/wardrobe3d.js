@@ -41,12 +41,12 @@ const DRESS = {
 };
 
 const HAIR = {
-  twin:  { label: '粉色双马尾',   earCover: 'partial', tags: ['cute', 'fresh', 'sweet'],   colorKey: 'pink',   collection: 'picnic', color: '#f08cb4' },
+  twin:  { label: '粉色双马尾',   earCover: 'full',    tags: ['cute', 'fresh', 'sweet'],   colorKey: 'pink',   collection: 'picnic', color: '#f08cb4' },
   long:  { label: '银紫长直发',   earCover: 'full',    tags: ['elegant', 'glam', 'dreamy'], colorKey: 'purple', collection: 'gala',   color: '#c9b6ee' },
   bob:   { label: '深棕波波头',   earCover: 'full',    tags: ['preppy', 'fresh', 'cozy'],   colorKey: 'black',  collection: 'campus', color: '#5b4550' },
   bun:   { label: '亚麻丸子头',   earCover: 'none',    tags: ['elegant', 'sweet', 'calm'],  colorKey: 'amber',  collection: 'tea',    color: '#e0c08a' },
   pony:  { label: '薄荷高马尾',   earCover: 'full',    tags: ['fresh', 'sporty', 'cute'],   colorKey: 'blue',   collection: 'sea',    color: '#8fd8bd' },
-  braid: { label: '深蓝侧编发',   earCover: 'full',    tags: ['cute', 'dreamy', 'sweet'],   colorKey: 'amber',  collection: 'candy',  color: '#6f7fc4' },
+  braid: { label: '深蓝侧编发',   earCover: 'none',    tags: ['cute', 'dreamy', 'sweet'],   colorKey: 'amber',  collection: 'candy',  color: '#6f7fc4' },
   hime:  { label: '乌黑姬发直发', earCover: 'full',    tags: ['elegant', 'glam', 'calm'],   colorKey: 'black',  collection: 'tea',    color: '#25222b' },
   wavy:  { label: '蜜糖大波浪卷', earCover: 'full',    tags: ['sweet', 'dreamy', 'glam'],   colorKey: 'amber',  collection: 'candy',  color: '#c88b52' },
 };

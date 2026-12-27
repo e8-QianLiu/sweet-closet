@@ -833,8 +833,13 @@ export function createDoll(canvas) {
     const accMap = st.selection.accessories && typeof st.selection.accessories === 'object'
       ? st.selection.accessories
       : null;
-    const hairSpec = CATALOG.hair[st.selection.hair]?.spec || {};
-    const earUnderHair = hairSpec.earCover === 'full';
+    const legacyAccId = !accMap && st.selection.accessory && st.selection.accessory !== 'none'
+      ? st.selection.accessory
+      : null;
+    const legacyIsEar = !!legacyAccId && CATALOG.accessory[legacyAccId]?.spec?.category === 'ear';
+    // 露耳发型（bun / braid，发丝别在耳后）：耳饰置于头发之后以正常显示在耳垂上；
+    // 遮耳发型（twin / long / bob / pony / hime / wavy）：耳饰置于头发之前避免穿模压在发丝上。
+    const earOverHair = CATALOG.hair[st.selection.hair]?.spec?.earCover === 'none';
     const hasDress = !!(st.selection.dress && st.selection.dress !== 'none');
     const wearSpec = hasDress
       ? (CATALOG.dress[st.selection.dress]?.spec || {})
@@ -852,21 +857,25 @@ export function createDoll(canvas) {
         if (id && id !== 'none') out.push([slot, id]);
       } else if (slot === 'hair') {
         if (neckUnderHair && !neckUnderGarment && neckId) out.push(['accessory', neckId]);
-        if (accMap && earUnderHair && accMap.ear && accMap.ear !== 'none') {
-          out.push(['accessory', accMap.ear]);
+        if (!earOverHair) {
+          if (accMap && accMap.ear && accMap.ear !== 'none') {
+            out.push(['accessory', accMap.ear]);
+          } else if (legacyIsEar) {
+            out.push(['accessory', legacyAccId]);
+          }
         }
         const hid = st.selection.hair;
         if (hid && hid !== 'none') out.push(['hair', hid]);
       } else if (slot === 'accessory') {
         if (accMap) {
           if (neckId && !neckUnderHair) out.push(['accessory', neckId]);
-          if (!earUnderHair && accMap.ear && accMap.ear !== 'none') {
+          if (earOverHair && accMap.ear && accMap.ear !== 'none') {
             out.push(['accessory', accMap.ear]);
           }
           if (accMap.face && accMap.face !== 'none') out.push(['accessory', accMap.face]);
           if (accMap.head && accMap.head !== 'none') out.push(['accessory', accMap.head]);
-        } else if (st.selection.accessory && st.selection.accessory !== 'none') {
-          out.push(['accessory', st.selection.accessory]);
+        } else if (legacyAccId && (!legacyIsEar || earOverHair)) {
+          out.push(['accessory', legacyAccId]);
         }
       } else {
         const id = st.selection[slot];

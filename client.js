@@ -705,7 +705,12 @@ function wear(slot, id) {
     selection.accessories[cat] = id;
     syncLegacyAcc(selection);
     accCat = cat;
-    if (cat === 'ear' || id === 'glass' || id === 'sunglass') setStageView('face');
+    if (cat === 'ear') {
+      setStageView('face');
+      if (CATALOG.hair[selection.hair]?.spec?.earCover !== 'none') {
+        toast('✨ 耳饰已戴在耳垂上（换丸子头/侧编发等露耳发型可完整展示）');
+      }
+    } else if (id === 'glass' || id === 'sunglass') setStageView('face');
     else if (['chainbag', 'velvetbag', 'plaid_scarf', 'knit_scarf'].includes(id)) setStageView('full');
   } else {
     if (selection[slot] === id) { audio.tab(); return true; }
