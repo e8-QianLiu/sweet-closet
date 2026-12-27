@@ -305,4 +305,6 @@ export class GameAudio {
   win() { [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => this.blip(f, 0.18, 'triangle', 0.24, 40), i * 110)); }
   fail() { this.blip(330, 0.2, 'sine', 0.18, -90); setTimeout(() => this.blip(260, 0.24, 'sine', 0.16, -70), 150); }
   star() { [784, 988, 1319].forEach((f, i) => setTimeout(() => this.blip(f, 0.12, 'sine', 0.18, 30), i * 80)); }
+  gachaOpen() { [392, 494, 587, 740, 784, 988, 1175].forEach((f, i) => setTimeout(() => this.blip(f, 0.24, 'triangle', 0.2, 20), i * 65)); }
+  badgeUnlock() { [587, 740, 880, 1175].forEach((f, i) => setTimeout(() => this.blip(f, 0.28, 'sine', 0.22, 15), i * 85)); }
 }

@@ -1,103 +1,163 @@
-// 甜心衣橱 · 衣橱目录（与 AI 生成的图层一一对应）
-// 每个单品都带标签（用于主题挑战评分）与图层文件名（用于纸娃娃渲染）
+// 甜心衣橱 · 衣橱目录（与 AI 生成 / 3D 渲染图层一一对应）
+// 每个单品都带标签（用于主题挑战评分）、季节标签（四季筛选）与图层文件名（用于纸娃娃渲染）
 
 export const COLOR_HEX = {
   pink: '#ff8fb0', blue: '#6ba8dc', purple: '#a684e0', green: '#7fc79a',
   amber: '#e8bd63', white: '#f6f2f8', black: '#4a3b52', red: '#e46a78', gold: '#e8bd63',
 };
 
+export const SEASONS = [
+  { key: 'all',    label: '全部' },
+  { key: 'spring', label: '🌸 春' },
+  { key: 'summer', label: '☀️ 夏' },
+  { key: 'autumn', label: '🍁 秋' },
+  { key: 'winter', label: '❄️ 冬' },
+];
+
+export const SEASON_BADGE = {
+  spring: '🌸 春', summer: '☀️ 夏', autumn: '🍁 秋', winter: '❄️ 冬',
+};
+
+export const ACCESSORY_CATEGORIES = [
+  { key: 'head', label: '头饰' },
+  { key: 'ear',  label: '耳饰' },
+  { key: 'neck', label: '颈饰' },
+  { key: 'face', label: '眼镜·包' },
+];
+
 // 三大属性标签集合，每件单品覆盖一组，挑战要求命中其中一组
 const DRESS = {
-  hanfu:      { label: '青瓷云纱汉服',   tags: ['elegant', 'calm', 'dreamy'],   colorKey: 'green',  collection: 'tea',    color: '#8fd3bd', accent: '#f5efe0', style: '新中式' },
-  lolita:     { label: '草莓奶油洛丽塔', tags: ['cute', 'sweet', 'dreamy'],     colorKey: 'pink',   collection: 'candy',  color: '#ff9fc2', accent: '#fff6ec', style: '洛丽塔' },
-  gothic:     { label: '暗夜蔷薇哥特裙', tags: ['glam', 'elegant', 'dreamy'],   colorKey: 'black',  collection: 'gala',   color: '#2b2233', accent: '#9e2a47', style: '哥特风' },
-  floral:     { label: '法式碎花茶歇裙', tags: ['fresh', 'sweet', 'cute'],      colorKey: 'amber',  collection: 'picnic', color: '#f7d88b', accent: '#b7c9f2', style: '法式田园' },
-  cyber:      { label: '霓虹机能潮酷套', tags: ['sporty', 'fresh', 'glam'],     colorKey: 'blue',   collection: 'sea',    color: '#2b3248', accent: '#36e2ff', style: '赛博机能' },
-  gown:       { label: '星辉梦境晚礼服', tags: ['glam', 'elegant', 'dreamy'],   colorKey: 'purple', collection: 'gala',   color: '#6b56b8', accent: '#e8d8ff', style: '星空礼服' },
-  vintage:    { label: '焦糖英伦风衣套', tags: ['preppy', 'cozy', 'elegant'],   colorKey: 'amber',  collection: 'campus', color: '#c48a54', accent: '#5a3e2b', style: '复古学院' },
-  tennis:     { label: '薄荷元气网球套', tags: ['sporty', 'fresh', 'cute'],     colorKey: 'green',  collection: 'sea',    color: '#7bd8b8', accent: '#ffffff', style: '活力运动' },
-  silkgrad:   { label: '紫蓝渐变丝绸裙', tags: ['dreamy', 'elegant', 'glam'],   colorKey: 'purple', collection: 'gala',   color: '#a994e8', accent: '#7bc3f5', style: '梦幻礼服' },
-  lemonwhite: { label: '淡黄白双拼短裙', tags: ['fresh', 'cute', 'sweet'],      colorKey: 'amber',  collection: 'picnic', color: '#f9eb9c', accent: '#ffffff', style: '清新学院' },
+  hanfu:       { label: '青瓷云纱汉服',   tags: ['elegant', 'calm', 'dreamy'],   colorKey: 'green',  collection: 'tea',    color: '#8fd3bd', accent: '#f5efe0', style: '新中式',   seasons: ['spring', 'autumn'] },
+  lolita:      { label: '草莓奶油洛丽塔', tags: ['cute', 'sweet', 'dreamy'],     colorKey: 'pink',   collection: 'candy',  color: '#ff9fc2', accent: '#fff6ec', style: '洛丽塔',   seasons: ['spring', 'summer'] },
+  gothic:      { label: '暗夜蔷薇哥特裙', tags: ['glam', 'elegant', 'dreamy'],   colorKey: 'black',  collection: 'gala',   color: '#2b2233', accent: '#9e2a47', style: '哥特风',   seasons: ['autumn', 'winter'] },
+  floral:      { label: '法式碎花茶歇裙', tags: ['fresh', 'sweet', 'cute'],      colorKey: 'amber',  collection: 'picnic', color: '#f7d88b', accent: '#b7c9f2', style: '法式田园', seasons: ['spring', 'summer'] },
+  cyber:       { label: '霓虹机能潮酷套', tags: ['sporty', 'fresh', 'glam'],     colorKey: 'blue',   collection: 'sea',    color: '#2b3248', accent: '#36e2ff', style: '赛博机能', seasons: ['spring', 'summer', 'autumn'] },
+  gown:        { label: '星辉梦境晚礼服', tags: ['glam', 'elegant', 'dreamy'],   colorKey: 'purple', collection: 'gala',   color: '#6b56b8', accent: '#e8d8ff', style: '星空礼服', seasons: ['spring', 'autumn', 'winter'] },
+  vintage:     { label: '焦糖英伦风衣套', tags: ['preppy', 'cozy', 'elegant'],   colorKey: 'amber',  collection: 'campus', color: '#c48a54', accent: '#5a3e2b', style: '复古学院', seasons: ['autumn', 'winter'] },
+  tennis:      { label: '薄荷元气网球套', tags: ['sporty', 'fresh', 'cute'],     colorKey: 'green',  collection: 'sea',    color: '#7bd8b8', accent: '#ffffff', style: '活力运动', seasons: ['spring', 'summer'] },
+  silkgrad:    { label: '紫蓝渐变丝绸裙', tags: ['dreamy', 'elegant', 'glam'],   colorKey: 'purple', collection: 'gala',   color: '#a994e8', accent: '#fff7ea', style: '华丽礼服', seasons: ['spring', 'summer', 'autumn'] },
+  lemonwhite:  { label: '淡黄白双拼短裙', tags: ['fresh', 'cute', 'sweet'],      colorKey: 'amber',  collection: 'picnic', color: '#f9eb9c', accent: '#ffffff', style: '清新学院', seasons: ['spring', 'summer'] },
+  wintercloak: { label: '雪绒红斗篷冬裙', tags: ['sweet', 'elegant', 'dreamy'],  colorKey: 'red',    collection: 'gala',   color: '#9e2136', accent: '#fcf6ee', style: '冬日斗篷', seasons: ['winter'], highCollar: true },
 };
 
 const HAIR = {
-  twin:  { label: '粉色双马尾',   tags: ['cute', 'fresh', 'sweet'],   colorKey: 'pink',   collection: 'picnic', color: '#f08cb4' },
-  long:  { label: '银紫长直发',   tags: ['elegant', 'glam', 'dreamy'], colorKey: 'purple', collection: 'gala',   color: '#c9b6ee' },
-  bob:   { label: '深棕波波头',   tags: ['preppy', 'fresh', 'cozy'],   colorKey: 'black',  collection: 'campus', color: '#5b4550' },
-  bun:   { label: '亚麻丸子头',   tags: ['elegant', 'sweet', 'calm'],  colorKey: 'amber',  collection: 'tea',    color: '#e0c08a' },
-  pony:  { label: '薄荷高马尾',   tags: ['fresh', 'sporty', 'cute'],   colorKey: 'blue',   collection: 'sea',    color: '#8fd8bd' },
-  braid: { label: '深蓝侧编发',   tags: ['cute', 'dreamy', 'sweet'],   colorKey: 'amber',  collection: 'candy',  color: '#6f7fc4' },
-  hime:  { label: '乌黑姬发直发', tags: ['elegant', 'glam', 'calm'],   colorKey: 'black',  collection: 'tea',    color: '#25222b' },
-  wavy:  { label: '蜜糖大波浪卷', tags: ['sweet', 'dreamy', 'glam'],   colorKey: 'amber',  collection: 'candy',  color: '#c88b52' },
+  twin:  { label: '粉色双马尾',   earCover: 'partial', tags: ['cute', 'fresh', 'sweet'],   colorKey: 'pink',   collection: 'picnic', color: '#f08cb4' },
+  long:  { label: '银紫长直发',   earCover: 'full',    tags: ['elegant', 'glam', 'dreamy'], colorKey: 'purple', collection: 'gala',   color: '#c9b6ee' },
+  bob:   { label: '深棕波波头',   earCover: 'full',    tags: ['preppy', 'fresh', 'cozy'],   colorKey: 'black',  collection: 'campus', color: '#5b4550' },
+  bun:   { label: '亚麻丸子头',   earCover: 'none',    tags: ['elegant', 'sweet', 'calm'],  colorKey: 'amber',  collection: 'tea',    color: '#e0c08a' },
+  pony:  { label: '薄荷高马尾',   earCover: 'full',    tags: ['fresh', 'sporty', 'cute'],   colorKey: 'blue',   collection: 'sea',    color: '#8fd8bd' },
+  braid: { label: '深蓝侧编发',   earCover: 'full',    tags: ['cute', 'dreamy', 'sweet'],   colorKey: 'amber',  collection: 'candy',  color: '#6f7fc4' },
+  hime:  { label: '乌黑姬发直发', earCover: 'full',    tags: ['elegant', 'glam', 'calm'],   colorKey: 'black',  collection: 'tea',    color: '#25222b' },
+  wavy:  { label: '蜜糖大波浪卷', earCover: 'full',    tags: ['sweet', 'dreamy', 'glam'],   colorKey: 'amber',  collection: 'candy',  color: '#c88b52' },
 };
 
 const TOP = {
-  sailor:     { label: '水手领上衣',     tags: ['preppy', 'fresh', 'cozy'],   colorKey: 'blue',   collection: 'campus', color: '#ffffff', accent: '#5b8fd0' },
-  knit:       { label: '麻花针织衫',     tags: ['fresh', 'sporty', 'cute'],   colorKey: 'amber',  collection: 'sea',    color: '#f2c063', accent: '#d99f3c' },
-  tee:        { label: '星星印花T',      tags: ['cute', 'fresh', 'sweet'],    colorKey: 'white',  collection: 'picnic', color: '#ffffff', accent: '#ffd166' },
-  blouse:     { label: '雪纺系带衬衫',   tags: ['elegant', 'sweet', 'calm'],  colorKey: 'purple', collection: 'tea',    color: '#e3cdf7', accent: '#b18adf' },
-  blazer:     { label: '垫肩学院西装',   tags: ['elegant', 'glam', 'dreamy'], colorKey: 'black',  collection: 'gala',   color: '#7a3040', accent: '#e8bd63' },
-  cami:       { label: '缎面细带吊带',   tags: ['cute', 'dreamy', 'sweet'],   colorKey: 'red',    collection: 'candy',  color: '#c0284a', accent: '#ff9ec4' },
-  hoodie:     { label: '奶蓝连帽卫衣',   tags: ['sporty', 'cozy', 'fresh'],   colorKey: 'blue',   collection: 'sea',    color: '#9ec8f0', accent: '#ffffff' },
-  qipao:      { label: '绯红盘扣中式衫', tags: ['elegant', 'sweet', 'cute'],  colorKey: 'red',    collection: 'tea',    color: '#c9384a', accent: '#e8bd63' },
-  leather:    { label: '酷黑机车皮夹克', tags: ['glam', 'sporty', 'cozy'],    colorKey: 'black',  collection: 'gala',   color: '#2c2934', accent: '#c9c6d4' },
-  cardigan:   { label: '樱花软糯开衫',   tags: ['sweet', 'cozy', 'calm'],     colorKey: 'pink',   collection: 'picnic', color: '#f9b8cf', accent: '#fff4f8' },
-  creamknit:  { label: '米白针织短毛衣', tags: ['cozy', 'sweet', 'calm'],     colorKey: 'white',  collection: 'picnic', color: '#f6efe2', accent: '#dfd2bc' },
-  dollcollar: { label: '浅灰娃娃领衬衫', tags: ['preppy', 'cute', 'fresh'],   colorKey: 'white',  collection: 'campus', color: '#d4d7de', accent: '#ffffff' },
+  sailor:     { label: '水手领上衣',       tags: ['preppy', 'fresh', 'cozy'],   colorKey: 'blue',   collection: 'campus', color: '#ffffff', accent: '#5b8fd0', seasons: ['spring', 'summer'] },
+  knit:       { label: '麻花针织衫',       outerwear: true, tags: ['fresh', 'sporty', 'cute'],   colorKey: 'amber',  collection: 'sea',    color: '#f2c063', accent: '#d99f3c', seasons: ['spring', 'autumn', 'winter'] },
+  tee:        { label: '星星印花T',        tags: ['cute', 'fresh', 'sweet'],    colorKey: 'white',  collection: 'picnic', color: '#ffffff', accent: '#ffd166', seasons: ['summer'] },
+  blouse:     { label: '雪纺系带衬衫',     tags: ['elegant', 'sweet', 'calm'],  colorKey: 'purple', collection: 'tea',    color: '#e3cdf7', accent: '#b18adf', seasons: ['spring', 'summer'] },
+  blazer:     { label: '垫肩学院西装',     outerwear: true, tags: ['elegant', 'glam', 'dreamy'], colorKey: 'black',  collection: 'gala',   color: '#7a3040', accent: '#e8bd63', seasons: ['spring', 'autumn', 'winter'] },
+  cami:       { label: '缎面细带吊带',     tags: ['cute', 'dreamy', 'sweet'],   colorKey: 'red',    collection: 'candy',  color: '#c0284a', accent: '#ff9ec4', seasons: ['summer'] },
+  hoodie:     { label: '奶蓝连帽卫衣',     outerwear: true, highCollar: true, tags: ['sporty', 'cozy', 'fresh'],   colorKey: 'blue',   collection: 'sea',    color: '#9ec8f0', accent: '#ffffff', seasons: ['spring', 'autumn'] },
+  qipao:      { label: '绯红盘扣中式衫',   highCollar: true, tags: ['elegant', 'sweet', 'cute'],  colorKey: 'red',    collection: 'tea',    color: '#c9384a', accent: '#e8bd63', seasons: ['spring', 'autumn'] },
+  leather:    { label: '酷黑机车皮夹克',   outerwear: true, tags: ['glam', 'sporty', 'cozy'],    colorKey: 'black',  collection: 'gala',   color: '#2c2934', accent: '#c9c6d4', seasons: ['autumn', 'winter'] },
+  cardigan:   { label: '樱花软糯开衫',     outerwear: true, tags: ['sweet', 'cozy', 'calm'],     colorKey: 'pink',   collection: 'picnic', color: '#f9b8cf', accent: '#fff4f8', seasons: ['spring', 'autumn'] },
+  creamknit:  { label: '米白针织短毛衣',   outerwear: true, tags: ['cozy', 'sweet', 'calm'],     colorKey: 'white',  collection: 'picnic', color: '#f6efe2', accent: '#dfd2bc', seasons: ['autumn', 'winter'] },
+  dollcollar: { label: '浅灰娃娃领衬衫',   tags: ['preppy', 'cute', 'fresh'],   colorKey: 'white',  collection: 'campus', color: '#d4d7de', accent: '#ffffff', seasons: ['spring', 'autumn'] },
+  brownzip:   { label: '棕色拉链连帽卫衣', outerwear: true, highCollar: true, tags: ['sporty', 'cozy', 'fresh'],   colorKey: 'amber',  collection: 'campus', color: '#704a33', accent: '#c9ccd4', seasons: ['spring', 'autumn', 'winter'] },
+  downjacket: { label: '奶白蓬松羽绒服',   outerwear: true, highCollar: true, tags: ['cozy', 'cute', 'fresh'],     colorKey: 'white',  collection: 'picnic', color: '#f7f2ea', accent: '#d8d2ca', seasons: ['winter'] },
+  woolcoat:   { label: '燕麦毛领呢大衣',   outerwear: true, tags: ['elegant', 'cozy', 'calm'],   colorKey: 'amber',  collection: 'campus', color: '#bfa07e', accent: '#fcf6ec', seasons: ['autumn', 'winter'] },
+  turtleneck: { label: '酒红高领麻花毛衣', outerwear: true, highCollar: true, tags: ['elegant', 'cozy', 'sweet'],  colorKey: 'red',    collection: 'tea',    color: '#7e1c30', accent: '#b84054', seasons: ['autumn', 'winter'] },
 };
 
 const BOTTOM = {
-  pleat:      { label: '粉色百褶裙',     tags: ['cute', 'fresh', 'sweet'],    colorKey: 'pink',   collection: 'picnic', color: '#ff9fbe', accent: '#ffffff' },
-  denim:      { label: '牛仔短裤',       tags: ['fresh', 'sporty', 'cute'],   colorKey: 'blue',   collection: 'sea',    color: '#6b9fd0', accent: '#3f6f9c' },
-  tutu:       { label: '淡紫蓬蓬裙',     tags: ['cute', 'dreamy', 'sweet'],   colorKey: 'pink',   collection: 'candy',  color: '#e3b6f0', accent: '#ffffff' },
-  long:       { label: '酒红长纱裙',     tags: ['elegant', 'sweet', 'calm'],  colorKey: 'purple', collection: 'tea',    color: '#7e2748', accent: '#efe4ff' },
-  overall:    { label: '工装背带裙',     tags: ['preppy', 'fresh', 'cozy'],   colorKey: 'green',  collection: 'campus', color: '#6f8f5e', accent: '#e8bd63' },
-  plaid:      { label: '红绿格纹裙',     tags: ['elegant', 'glam', 'dreamy'], colorKey: 'red',    collection: 'gala',   color: '#b03a3a', accent: '#3f7a4a' },
-  mamian:     { label: '黛蓝织金马面裙', tags: ['elegant', 'calm', 'glam'],   colorKey: 'blue',   collection: 'tea',    color: '#2d4570', accent: '#e8bd63' },
-  jeans:      { label: '浅蓝微喇牛仔裤', tags: ['fresh', 'preppy', 'cozy'],   colorKey: 'blue',   collection: 'picnic', color: '#8ab4dc', accent: '#567fa8' },
-  cargo:      { label: '机能工装裤',     tags: ['sporty', 'cozy', 'fresh'],   colorKey: 'black',  collection: 'sea',    color: '#3b424c', accent: '#9aa4b2' },
-  lace:       { label: '奶油蕾丝蛋糕裙', tags: ['sweet', 'cute', 'dreamy'],   colorKey: 'white',  collection: 'candy',  color: '#fff4ec', accent: '#f7c6d4' },
-  greypants:  { label: '灰色阔腿长裤',   tags: ['preppy', 'cozy', 'calm'],    colorKey: 'black',  collection: 'campus', color: '#90959f', accent: '#6b707a' },
-  plaidpants: { label: '黑格纹阔腿裤',   tags: ['preppy', 'glam', 'cozy'],    colorKey: 'black',  collection: 'gala',   color: '#2b2c33', accent: '#c9ccd4' },
-  starpants:  { label: '奶白星纹棕边裤', tags: ['cute', 'cozy', 'sweet'],     colorKey: 'white',  collection: 'picnic', color: '#faf3e6', accent: '#8b5a3c' },
+  pleat:       { label: '粉色百褶裙',     tags: ['cute', 'fresh', 'sweet'],    colorKey: 'pink',   collection: 'picnic', color: '#ff9fbe', accent: '#ffffff', seasons: ['spring', 'summer'] },
+  denim:       { label: '牛仔短裤',       tags: ['fresh', 'sporty', 'cute'],   colorKey: 'blue',   collection: 'sea',    color: '#6b9fd0', accent: '#3f6f9c', seasons: ['summer'] },
+  tutu:        { label: '淡紫蓬蓬裙',     tags: ['cute', 'dreamy', 'sweet'],   colorKey: 'pink',   collection: 'candy',  color: '#e3b6f0', accent: '#ffffff', seasons: ['spring', 'summer'] },
+  long:        { label: '酒红长纱裙',     overShoes: true, tags: ['elegant', 'sweet', 'calm'],  colorKey: 'purple', collection: 'tea',    color: '#7e2748', accent: '#efe4ff', seasons: ['spring', 'autumn'] },
+  overall:     { label: '工装背带裙',     isOverall: true, tags: ['preppy', 'fresh', 'cozy'],   colorKey: 'green',  collection: 'campus', color: '#6f8f5e', accent: '#e8bd63', seasons: ['spring', 'autumn'] },
+  plaid:       { label: '红绿格纹裙',     tags: ['elegant', 'glam', 'dreamy'], colorKey: 'red',    collection: 'gala',   color: '#b03a3a', accent: '#3f7a4a', seasons: ['autumn', 'winter'] },
+  mamian:      { label: '黛蓝织金马面裙', overShoes: true, tags: ['elegant', 'calm', 'glam'],   colorKey: 'blue',   collection: 'tea',    color: '#2d4570', accent: '#e8bd63', seasons: ['spring', 'autumn', 'winter'] },
+  jeans:       { label: '浅蓝微喇牛仔裤', overShoes: true, tags: ['fresh', 'preppy', 'cozy'],   colorKey: 'blue',   collection: 'picnic', color: '#8ab4dc', accent: '#567fa8', seasons: ['spring', 'autumn', 'winter'] },
+  cargo:       { label: '机能工装裤',     overShoes: true, tags: ['sporty', 'cozy', 'fresh'],   colorKey: 'black',  collection: 'sea',    color: '#3b424c', accent: '#9aa4b2', seasons: ['spring', 'autumn', 'winter'] },
+  lace:        { label: '奶油蕾丝蛋糕裙', tags: ['sweet', 'cute', 'dreamy'],   colorKey: 'white',  collection: 'candy',  color: '#fff4ec', accent: '#f7c6d4', seasons: ['spring', 'summer'] },
+  greypants:   { label: '灰色阔腿长裤',   overShoes: true, tags: ['preppy', 'cozy', 'calm'],    colorKey: 'black',  collection: 'campus', color: '#90959f', accent: '#6b707a', seasons: ['spring', 'autumn', 'winter'] },
+  plaidpants:  { label: '黑格纹阔腿裤',   overShoes: true, tags: ['preppy', 'glam', 'cozy'],    colorKey: 'black',  collection: 'gala',   color: '#2b2c33', accent: '#c9ccd4', seasons: ['autumn', 'winter'] },
+  starpants:   { label: '奶白星纹棕边裤', overShoes: true, tags: ['cute', 'cozy', 'sweet'],     colorKey: 'white',  collection: 'picnic', color: '#faf3e6', accent: '#8b5a3c', seasons: ['spring', 'autumn', 'winter'] },
+  khakipleat:  { label: '卡其色百褶裙',   tags: ['preppy', 'cozy', 'cute'],    colorKey: 'amber',  collection: 'campus', color: '#c4a47a', accent: '#8e6c49', seasons: ['spring', 'summer', 'autumn'] },
+  blackpencil: { label: '黑色优雅包臀裙', tags: ['elegant', 'glam', 'calm'],   colorKey: 'black',  collection: 'gala',   color: '#26232f', accent: '#d8b468', seasons: ['spring', 'autumn', 'winter'] },
+  tweedskirt:  { label: '焦糖毛呢A字裙',  tags: ['preppy', 'cozy', 'elegant'], colorKey: 'amber',  collection: 'campus', color: '#a8764a', accent: '#f4ebe0', seasons: ['autumn', 'winter'] },
+  starryskirt: { label: '星空渐变百褶纱裙', overShoes: true, gacha: true, rarity: 'SR', price: 90, tags: ['dreamy', 'glam', 'elegant'], colorKey: 'purple', collection: 'gala', color: '#4c3d8f', accent: '#f2d698', seasons: ['spring', 'autumn', 'winter'] },
 };
 
 const SHOES = {
-  canvas:      { label: '白色帆布鞋',   tags: ['cute', 'fresh', 'sweet'],    colorKey: 'white',  collection: 'picnic', color: '#ffffff' },
-  mary:        { label: '黑色玛丽珍',   tags: ['preppy', 'fresh', 'cozy'],   colorKey: 'black',  collection: 'campus', color: '#3a3340' },
-  sneak:       { label: '拼色运动鞋',   tags: ['fresh', 'sporty', 'cute'],   colorKey: 'blue',   collection: 'sea',    color: '#ff8f6b' },
-  boot:        { label: '黑色过膝长靴', tags: ['elegant', 'sweet', 'calm'],  colorKey: 'purple', collection: 'tea',    color: '#4a3b52' },
-  heel:        { label: '红色细跟高跟', tags: ['elegant', 'glam', 'dreamy'], colorKey: 'gold',   collection: 'gala',   color: '#c0392f' },
-  embroidered: { label: '云纹绣花鞋',   tags: ['elegant', 'calm', 'sweet'],  colorKey: 'green',  collection: 'tea',    color: '#cde6dc' },
-  lolita_shoe: { label: '蝴蝶结玛丽珍', tags: ['cute', 'sweet', 'dreamy'],   colorKey: 'pink',   collection: 'candy',  color: '#f9a8c4' },
-  martin:      { label: '酷黑马丁靴',   tags: ['glam', 'sporty', 'cozy'],    colorKey: 'black',  collection: 'gala',   color: '#2b2832' },
+  canvas:      { label: '白色帆布鞋',       tags: ['cute', 'fresh', 'sweet'],    colorKey: 'white',  collection: 'picnic', color: '#ffffff', seasons: ['spring', 'summer', 'autumn'] },
+  mary:        { label: '黑色玛丽珍',       tags: ['preppy', 'fresh', 'cozy'],   colorKey: 'black',  collection: 'campus', color: '#3a3340', seasons: ['spring', 'autumn'] },
+  sneak:       { label: '拼色运动鞋',       tags: ['fresh', 'sporty', 'cute'],   colorKey: 'blue',   collection: 'sea',    color: '#ff8f6b', seasons: ['spring', 'summer', 'autumn'] },
+  boot:        { label: '黑色过膝长靴',     tags: ['elegant', 'sweet', 'calm'],  colorKey: 'purple', collection: 'tea',    color: '#4a3b52', seasons: ['autumn', 'winter'] },
+  heel:        { label: '红色细跟高跟',     tags: ['elegant', 'glam', 'dreamy'], colorKey: 'gold',   collection: 'gala',   color: '#c0392f', seasons: ['spring', 'summer', 'autumn'] },
+  embroidered: { label: '云纹绣花鞋',       tags: ['elegant', 'calm', 'sweet'],  colorKey: 'green',  collection: 'tea',    color: '#cde6dc', seasons: ['spring', 'autumn'] },
+  lolita_shoe: { label: '蝴蝶结玛丽珍',     tags: ['cute', 'sweet', 'dreamy'],   colorKey: 'pink',   collection: 'candy',  color: '#f9a8c4', seasons: ['spring', 'summer'] },
+  martin:      { label: '酷黑马丁靴',       tags: ['glam', 'sporty', 'cozy'],    colorKey: 'black',  collection: 'gala',   color: '#2b2832', seasons: ['autumn', 'winter'] },
+  brownloaf:   { label: '深棕厚底鞋堆堆袜', tags: ['preppy', 'cozy', 'cute'],    colorKey: 'amber',  collection: 'campus', color: '#54301f', seasons: ['spring', 'autumn', 'winter'] },
+  creamheel:   { label: '奶白厚底高跟皮鞋', tags: ['elegant', 'sweet', 'dreamy'], colorKey: 'white', collection: 'candy',  color: '#f3ebdd', seasons: ['spring', 'summer', 'autumn'] },
+  snowboot:    { label: '焦糖毛绒雪地靴',   tags: ['cozy', 'cute', 'sweet'],     colorKey: 'amber',  collection: 'picnic', color: '#a86e42', seasons: ['winter'] },
+  crystalheel: { label: '水晶丝带芭蕾高跟', gacha: true, rarity: 'SR', price: 90, tags: ['glam', 'elegant', 'dreamy'], colorKey: 'white', collection: 'gala', color: '#dce4f4', seasons: ['spring', 'summer', 'autumn', 'winter'] },
 };
 
 const ACCESSORY = {
-  bow:       { label: '粉色大蝴蝶结',   tags: ['cute', 'fresh', 'sweet'],    colorKey: 'pink',  collection: 'picnic', color: '#ff6b8a' },
-  glass:     { label: '金丝圆框眼镜',   tags: ['preppy', 'fresh', 'cozy'],   colorKey: 'black', collection: 'campus', color: '#e8bd63' },
-  berry:     { label: '草莓发箍',       tags: ['fresh', 'sporty', 'cute'],   colorKey: 'red',   collection: 'sea',    color: '#ff5d73' },
-  beret:     { label: '黑色羊毛贝雷帽', tags: ['elegant', 'sweet', 'calm'],  colorKey: 'black', collection: 'tea',    color: '#2f2a38' },
-  crown:     { label: '缀钻小皇冠',     tags: ['elegant', 'glam', 'dreamy'], colorKey: 'gold',  collection: 'gala',   color: '#e8bd63' },
-  hairpin:   { label: '珍珠步摇发簪',   tags: ['elegant', 'calm', 'dreamy'], colorKey: 'gold',  collection: 'tea',    color: '#ebd08a' },
-  headphone: { label: '霓虹猫耳耳机',   tags: ['sporty', 'fresh', 'cute'],   colorKey: 'blue',  collection: 'sea',    color: '#7be4ff' },
+  // 头饰 (head)
+  bow:         { label: '粉色大蝴蝶结',     category: 'head', tags: ['cute', 'fresh', 'sweet'],    colorKey: 'pink',  collection: 'picnic', color: '#ff6b8a', seasons: ['spring', 'summer', 'autumn'] },
+  berry:       { label: '草莓发箍',         category: 'head', tags: ['fresh', 'sporty', 'cute'],   colorKey: 'red',   collection: 'sea',    color: '#ff5d73', seasons: ['spring', 'summer'] },
+  beret:       { label: '黑色羊毛贝雷帽',   category: 'head', tags: ['elegant', 'sweet', 'calm'],  colorKey: 'black', collection: 'tea',    color: '#2f2a38', seasons: ['autumn', 'winter'] },
+  crown:       { label: '缀钻小皇冠',       category: 'head', tags: ['elegant', 'glam', 'dreamy'], colorKey: 'gold',  collection: 'gala',   color: '#e8bd63', seasons: ['spring', 'summer', 'autumn', 'winter'] },
+  hairpin:     { label: '珍珠步摇发簪',     category: 'head', tags: ['elegant', 'calm', 'dreamy'], colorKey: 'gold',  collection: 'tea',    color: '#ebd08a', seasons: ['spring', 'summer', 'autumn'] },
+  headphone:   { label: '霓虹猫耳耳机',     category: 'head', tags: ['sporty', 'fresh', 'cute'],   colorKey: 'blue',  collection: 'sea',    color: '#7be4ff', seasons: ['spring', 'summer', 'autumn', 'winter'] },
+  brownband:   { label: '棕色发箍',         category: 'head', tags: ['cozy', 'preppy', 'cute'],    colorKey: 'amber', collection: 'campus', color: '#8a5a3c', seasons: ['spring', 'autumn', 'winter'] },
+  silverclip:  { label: '银色小卡子',       category: 'head', tags: ['fresh', 'cute', 'calm'],     colorKey: 'white', collection: 'sea',    color: '#d6dbe6', seasons: ['spring', 'summer', 'autumn', 'winter'] },
+  redcap:      { label: '深红色鸭舌帽',     category: 'head', tags: ['sporty', 'fresh', 'glam'],   colorKey: 'red',   collection: 'sea',    color: '#8c1d2c', seasons: ['spring', 'summer', 'autumn'] },
+  laceberet:   { label: '蕾丝羽毛黑贝雷帽', category: 'head', tags: ['elegant', 'glam', 'dreamy'], colorKey: 'black', collection: 'gala',   color: '#26222f', seasons: ['autumn', 'winter'] },
+  earmuff:     { label: '奶白毛绒耳罩',     category: 'head', tags: ['cozy', 'cute', 'sweet'],     colorKey: 'white', collection: 'picnic', color: '#faf3ea', seasons: ['winter'] },
+  starhalo:    { label: '星冠鎏金水晶发饰', category: 'head', gacha: true, rarity: 'SSR', price: 120, tags: ['glam', 'dreamy', 'elegant'], colorKey: 'gold', collection: 'gala', color: '#ecd084', seasons: ['spring', 'summer', 'autumn', 'winter'] },
+  // 耳饰 (ear)
+  pearl_ear:   { label: '珍珠吊坠耳环',     category: 'ear',  tags: ['elegant', 'sweet', 'calm'],  colorKey: 'white', collection: 'tea',    color: '#f8f3ec', seasons: ['spring', 'summer', 'autumn', 'winter'] },
+  star_ear:    { label: '银色星月耳坠',     category: 'ear',  tags: ['dreamy', 'fresh', 'glam'],   colorKey: 'blue',  collection: 'gala',   color: '#dbe2f2', seasons: ['spring', 'summer', 'autumn', 'winter'] },
+  heart_ear:   { label: '红宝石爱心耳钉',   category: 'ear',  tags: ['sweet', 'cute', 'glam'],     colorKey: 'red',   collection: 'candy',  color: '#c9223e', seasons: ['spring', 'summer', 'autumn', 'winter'] },
+  bow_ear:     { label: '蝴蝶结流苏耳饰',   category: 'ear',  tags: ['cute', 'sweet', 'dreamy'],   colorKey: 'pink',  collection: 'picnic', color: '#f7aec8', seasons: ['spring', 'summer', 'autumn'] },
+  goldmoon_ear:{ label: '星月鎏金流苏耳坠', category: 'ear',  gacha: true, rarity: 'SR', price: 90, tags: ['dreamy', 'glam', 'elegant'], colorKey: 'gold', collection: 'gala', color: '#f0cc74', seasons: ['spring', 'summer', 'autumn', 'winter'] },
+  // 颈饰 (neck)
+  pearl_neck:  { label: '珍珠锁骨项链',     category: 'neck', layerPos: 'underHair', isCollarbone: true, tags: ['elegant', 'dreamy', 'calm'], colorKey: 'white', collection: 'gala',   color: '#f7f1e8', seasons: ['spring', 'summer', 'autumn', 'winter'] },
+  choker:      { label: '丝绒红钻颈链',     category: 'neck', layerPos: 'underHair', tags: ['glam', 'elegant', 'sweet'],  colorKey: 'black', collection: 'gala',   color: '#2c2230', seasons: ['spring', 'autumn', 'winter'] },
+  plaid_scarf: { label: '格纹羊绒围巾',     category: 'neck', layerPos: 'overHair',  tags: ['preppy', 'cozy', 'calm'],    colorKey: 'amber', collection: 'campus', color: '#b47850', seasons: ['autumn', 'winter'] },
+  knit_scarf:  { label: '奶白毛绒围巾',     category: 'neck', layerPos: 'overHair',  tags: ['cozy', 'cute', 'sweet'],     colorKey: 'white', collection: 'picnic', color: '#f7f2e8', seasons: ['winter'] },
+  crystal_neck:{ label: '海洋星钻双层锁骨链', category: 'neck', layerPos: 'underHair', isCollarbone: true, gacha: true, rarity: 'SSR', price: 120, tags: ['elegant', 'glam', 'dreamy'], colorKey: 'blue', collection: 'gala', color: '#9ed2ff', seasons: ['spring', 'summer', 'autumn', 'winter'] },
+  // 眼镜·包 (face)
+  glass:       { label: '金丝圆框眼镜',     category: 'face', view: 'face', tags: ['preppy', 'fresh', 'cozy'],   colorKey: 'black', collection: 'campus', color: '#e8bd63', seasons: ['spring', 'summer', 'autumn', 'winter'] },
+  sunglass:    { label: '茶色复古墨镜',     category: 'face', view: 'face', tags: ['glam', 'sporty', 'fresh'],   colorKey: 'amber', collection: 'sea',    color: '#7c4e2c', seasons: ['spring', 'summer', 'autumn'] },
+  chainbag:    { label: '菱格链条斜挎包',   category: 'face', view: 'full', tags: ['elegant', 'sweet', 'preppy'], colorKey: 'pink', collection: 'candy',  color: '#f5e4de', seasons: ['spring', 'summer', 'autumn', 'winter'] },
+  velvetbag:   { label: '酒红丝绒珍珠手包', category: 'face', view: 'full', gacha: true, rarity: 'SR', price: 90, tags: ['elegant', 'sweet', 'glam'], colorKey: 'red', collection: 'gala', color: '#8f1e36', seasons: ['spring', 'autumn', 'winter'] },
 };
 
 const BG = {
-  heart:   { label: '粉心甜品屋', tags: ['cute', 'fresh', 'sweet'],    colorKey: 'pink',  collection: 'picnic', sky: ['#ffd7e8', '#ffb3cd'], floor: '#ffeaf3', accent: '#ff8fb0' },
-  star:    { label: '星河舞会厅', tags: ['elegant', 'glam', 'dreamy'], colorKey: 'purple', collection: 'gala', sky: ['#4a3f7a', '#8f7ad0'], floor: '#3a3160', accent: '#ffe9a8' },
-  garden:  { label: '午后花园',   tags: ['preppy', 'fresh', 'cozy'],    colorKey: 'green', collection: 'campus', sky: ['#dff5e4', '#b6e3c6'], floor: '#cdeed8', accent: '#ffb3c8' },
-  candy:   { label: '糖果乐园',   tags: ['cute', 'dreamy', 'sweet'],   colorKey: 'pink',  collection: 'candy', sky: ['#fff0d4', '#ffd6ea'], floor: '#ffe9f2', accent: '#ffd166' },
-  sea:     { label: '海风栈桥',   tags: ['fresh', 'sporty', 'cute'],   colorKey: 'blue',  collection: 'sea', sky: ['#d9f1fb', '#a9d9f0'], floor: '#cdeaf7', accent: '#ffd166' },
-  rainbow: { label: '彩虹露台',   tags: ['cute', 'fresh', 'sweet'],    colorKey: 'amber', collection: 'candy', sky: ['#f6ecff', '#ffe3f0'], floor: '#efe4ff', accent: '#9be3b0' },
-  castle:  { label: '云端城堡',   tags: ['elegant', 'glam', 'dreamy'], colorKey: 'purple', collection: 'gala', sky: ['#efe8ff', '#cdbcf3'], floor: '#e5dcfb', accent: '#e8bd63' },
-  moon:    { label: '月下庭院',   tags: ['elegant', 'sweet', 'calm'],  colorKey: 'purple', collection: 'tea', sky: ['#4c4675', '#9c8fd0'], floor: '#3b3660', accent: '#fff3c4' },
+  heart:   { label: '粉心甜品屋', tags: ['cute', 'fresh', 'sweet'],    colorKey: 'pink',   collection: 'picnic', sky: ['#ffd7e8', '#ffb3cd'], floor: '#ffeaf3', accent: '#ff8fb0' },
+  star:    { label: '星河舞会厅', tags: ['elegant', 'glam', 'dreamy'], colorKey: 'purple', collection: 'gala',   sky: ['#4a3f7a', '#8f7ad0'], floor: '#3a3160', accent: '#ffe9a8' },
+  garden:  { label: '午后花园',   tags: ['preppy', 'fresh', 'cozy'],   colorKey: 'green',  collection: 'campus', sky: ['#dff5e4', '#b6e3c6'], floor: '#cdeed8', accent: '#ffb3c8' },
+  candy:   { label: '糖果乐园',   tags: ['cute', 'dreamy', 'sweet'],   colorKey: 'pink',   collection: 'candy',  sky: ['#fff0d4', '#ffd6ea'], floor: '#ffe9f2', accent: '#ffd166' },
+  sea:     { label: '海风栈桥',   tags: ['fresh', 'sporty', 'cute'],   colorKey: 'blue',   collection: 'sea',    sky: ['#d9f1fb', '#a9d9f0'], floor: '#cdeaf7', accent: '#ffd166' },
+  rainbow: { label: '彩虹露台',   tags: ['cute', 'fresh', 'sweet'],    colorKey: 'amber',  collection: 'candy',  sky: ['#f6ecff', '#ffe3f0'], floor: '#efe4ff', accent: '#9be3b0' },
+  castle:  { label: '云端城堡',   tags: ['elegant', 'glam', 'dreamy'], colorKey: 'purple', collection: 'gala',   sky: ['#efe8ff', '#cdbcf3'], floor: '#e5dcfb', accent: '#e8bd63' },
+  moon:    { label: '月下庭院',   tags: ['elegant', 'sweet', 'calm'],  colorKey: 'purple', collection: 'tea',    sky: ['#4c4675', '#9c8fd0'], floor: '#3b3660', accent: '#fff3c4' },
 };
 
 const toItem = (kind) => (map) => Object.fromEntries(
   Object.entries(map).map(([id, v]) => {
-    const { label, tags, colorKey, collection, ...spec } = v;
-    return [id, { id, label, tags, colorKey, collection, spec: { kind, ...spec } }];
+    const { label, tags, colorKey, collection, seasons, gacha, rarity, price, ...spec } = v;
+    return [id, {
+      id, label, tags, colorKey, collection,
+      seasons: seasons || ['spring', 'summer', 'autumn', 'winter'],
+      gacha: !!gacha, rarity: rarity || null, price: price || 0,
+      spec: { kind, ...spec },
+    }];
   }),
 );
 
@@ -110,6 +170,11 @@ export const CATALOG = {
   accessory: toItem('accessory')(ACCESSORY),
   bg: toItem('bg')(BG),
 };
+
+export function accessoryCategoryOf(id) {
+  const item = CATALOG.accessory && CATALOG.accessory[id];
+  return (item && item.spec && item.spec.category) || 'head';
+}
 
 // 各部位可用的图层 id（与 assets/doll/layers/L_<部位>_<id>.webp 对应）
 export const LAYER_IDS = {
@@ -142,17 +207,18 @@ export const RAIL_STYLE = {
   accessory: 'compart', makeup: 'mirror', bg: 'swatch',
 };
 
-// 缩略图路径：构建期由 tools/gen-thumbs.mjs 生成，与预览同像素
+// 缩略图路径
 export const THUMB_DIR = './assets/doll/thumbs/';
 export const thumbFor = (slot, id) => `${THUMB_DIR}${slot}_${id}.webp`;
 
 export const DEFAULT_SELECTION = {
-  dress: null, hair: 'twin', top: 'tee', bottom: 'pleat', shoes: 'canvas', accessory: 'bow', bg: 'heart',
+  dress: null, hair: 'twin', top: 'tee', bottom: 'pleat', shoes: 'canvas',
+  accessory: 'bow',
+  accessories: { head: 'bow', ear: null, neck: null, face: null },
+  bg: 'heart',
 };
 
 // 妆造：色彩上色（5 组）+ 五官 / 脸型 / 表情 的形变（6 组），与妆造台脸部放大一一对应
-//  - kind:'color'  → 色号（圆形色块）
-//  - kind:'shape'  → 形变（胶囊按钮），选项带 shape（面部形变参数）或 preset（一键换脸：套用其它分组）
 export const MAKEUP = {
   '瞳色': {
     kind: 'color',
@@ -203,10 +269,6 @@ export const MAKEUP = {
       { id: 'sharp',   label: '锐利上扬', color: '#4a3b52', colorKey: 'black',  tags: ['glam', 'elegant'] },
     ],
   },
-  // ---------- 五官 · 脸型 · 表情（面部形变，不重画面部） ----------
-  // 形变参数（doll.js 的 shapeOf 会累加/相乘）：
-  //   faceW/faceJaw/faceChin 单位 px（正=更宽/更长），browLift/browArch/lipSmile/cheekLift 单位 px（正=向上），
-  //   eyeSx/eyeSy/lipSx/lipSy/browSy 为倍率（>1 变大/变厚），eyeTilt/browTilt 为倾斜系数，blush 为腮红倍率。
   '脸型': {
     kind: 'shape',
     options: [
@@ -272,7 +334,6 @@ export const MAKEUP = {
   },
 };
 
-// 妆造台的分组：色彩（上色）→ 五官（脸型/眼型/眉型/唇型）→ 表情（表情 + 一键换脸）
 export const MAKEUP_FAMILIES = [
   { key: 'color',   label: '色彩', groups: ['瞳色', '唇色', '腮红', '眼影', '睫型'] },
   { key: 'feature', label: '五官', groups: ['脸型', '眼型', '眉型', '唇型'] },

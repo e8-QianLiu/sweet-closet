@@ -1,9 +1,10 @@
 // Sweet Closet Service Worker —— 离线可玩
 // 策略：代码网络优先（更新即时生效），图片缓存优先（体积大、可离线）
-const CACHE = 'sweet-closet-v11';
+const CACHE = 'sweet-closet-v14';
 const CORE = [
   './', './index.html', './style.css', './client.js',
   './src/doll.js', './src/wardrobe3d.js', './src/challenges.js', './src/scoring.js', './src/audio.js',
+  './src/daily.js', './src/gacha.js', './src/collection.js', './src/studio.js',
   './manifest.webmanifest', './assets/icon.svg',
 ];
 

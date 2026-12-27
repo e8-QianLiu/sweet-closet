@@ -1,20 +1,23 @@
 <!doctype html>
 <html lang='zh-CN'><head><meta charset='utf-8'>
 <meta name='viewport' content='width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no'>
-<title>甜心衣橱 · 3D 主题搭配挑战</title>
-<meta name='theme-color' content='#7d5aa6'>
+<title>甜心衣橱 · 3D 高定搭配挑战</title>
+<meta name='theme-color' content='#a06ad4'>
 <link rel='icon' href='./assets/icon.svg'><link rel='stylesheet' href='./style.css'></head>
 <body>
 <div id='game' class='mode-challenge' aria-label='甜心衣橱 3D 主题搭配挑战'>
   <header id='topbar'>
-    <div class='brand'><span class='brand-icon'>✦</span><span>甜心衣橱</span></div>
+    <div class='brand'><span class='brand-icon'>✦</span><span class='brand-text'>甜心衣橱</span></div>
     <div class='top-actions'>
       <div id='modeSwitch' role='tablist' aria-label='游戏模式'>
         <button id='modeChallenge' class='mode active' role='tab' aria-selected='true'>挑战</button>
         <button id='modeFree' class='mode' role='tab' aria-selected='false'>自由</button>
       </div>
-      <button id='theme' class='tool' aria-label='切换主题'>🍬 甜心</button>
-      <button id='mute' class='tool' aria-label='声音'>🔊</button>
+      <button id='dailyBtn' class='tool nav-pill' type='button' aria-label='每日限定打卡'><span class='ico'>📅</span><span class='lbl'>每日</span></button>
+      <button id='gachaBtn' class='tool nav-pill diamond-pill' type='button' aria-label='星钻盲盒与精品店'><span class='ico'>💎</span><span id='diamondCount'>120</span></button>
+      <button id='collectionBtn' class='tool nav-pill' type='button' aria-label='图鉴与成就'><span class='ico'>📖</span><span class='lbl'>图鉴</span></button>
+      <button id='theme' class='tool' type='button' aria-label='切换主题'><span class='ico'>🍬</span><span class='lbl'>甜心</span></button>
+      <button id='mute' class='tool' type='button' aria-label='声音'>🔊</button>
     </div>
   </header>
 
@@ -34,8 +37,14 @@
     <section id='middle'>
       <section id='challengePanel' aria-label='当前主题委托'>
         <div class='challenge-head'>
-          <div class='challenge-title'><span id='levelNo'>01</span><strong id='challengeTitle'>草莓园野餐</strong></div>
+          <div class='challenge-title'>
+            <span id='levelNo'>01</span>
+            <span id='dailyBadge' class='daily-badge' hidden>✨ 今日限定</span>
+            <span id='seasonChip' class='season-chip'>🌸 春</span>
+            <strong id='challengeTitle'>草莓园野餐</strong>
+          </div>
           <div class='challenge-head-right'>
+            <button id='exitDaily' class='exit-daily' type='button' hidden>返回随机</button>
             <span id='targetChip' class='target-chip'>目标 72</span>
             <button id='challengeToggle' class='challenge-toggle' type='button' aria-expanded='false' aria-label='展开委托详情'>详情 ▾</button>
           </div>
@@ -55,9 +64,10 @@
           <small>换装与评分仍可正常进行</small>
         </div>
         <div id='counter' class='counter'>已搭配 0 次</div>
+        <div id='titleBadge' class='title-badge' hidden></div>
         <div id='stageTools' class='stage-tools'>
-          <button id='zoomBtn' class='round-tool' aria-label='妆造台特写'>🔍 妆造</button>
-          <button id='resetView' class='round-tool' aria-label='复位视角'>🎯</button>
+          <button id='zoomBtn' class='round-tool' type='button' aria-label='妆造台特写'>🔍 妆造</button>
+          <button id='resetView' class='round-tool' type='button' aria-label='复位视角'>🎯</button>
           <button id='toggleDrawer' class='round-tool mobile-only-tool' type='button' aria-label='收起衣橱'>⌄ 收起</button>
         </div>
         <div id='dragHint' class='drag-hint'>✨ 妆容页会自动放大脸部</div>
@@ -65,13 +75,33 @@
         <div id='toast' class='toast' role='status'></div>
       </div>
 
+      <!-- 自由模式：写真馆工具栏 -->
+      <section id='studioPanel' class='studio-panel' hidden aria-label='写真馆'>
+        <div class='studio-head'>
+          <nav id='studioTabs' class='studio-tabs' role='tablist'>
+            <button class='st-tab active' data-stab='framing' type='button'>构图</button>
+            <button class='st-tab' data-stab='filter' type='button'>滤镜</button>
+            <button class='st-tab' data-stab='frame' type='button'>相框</button>
+            <button class='st-tab' data-stab='sticker' type='button'>贴纸</button>
+            <button class='st-tab' data-stab='mood' type='button'>表情</button>
+          </nav>
+          <div class='studio-head-actions'>
+            <button id='printPoster' class='st-print' type='button'>✨ 冲印</button>
+            <button id='closeStudio' class='st-close' type='button' aria-label='关闭写真馆'>✕</button>
+          </div>
+        </div>
+        <div id='studioOptions' class='studio-options'></div>
+      </section>
+
       <div class='bottom-bar'>
         <div class='actions'>
-          <button id='submit' class='action primary challenge-only'>提交搭配</button>
-          <button id='hint' class='action challenge-only'>提示</button>
-          <button id='random' class='action primary free-only'>🎲 随机搭配</button>
-          <button id='reset' class='action free-only'>↺ 重置</button>
-          <button id='save' class='tool save-btn' aria-label='保存造型'>📷</button>
+          <button id='submit' class='action primary challenge-only' type='button'>提交搭配</button>
+          <button id='hint' class='action challenge-only' type='button'>提示</button>
+          <button id='nextRand' class='action challenge-only' type='button'>🎲 换一关</button>
+          <button id='random' class='action primary free-only' type='button'>🎲 随机搭配</button>
+          <button id='studioBtn' class='action free-only' type='button'>📸 写真馆</button>
+          <button id='reset' class='action free-only' type='button'>↺ 重置</button>
+          <button id='save' class='tool save-btn' type='button' aria-label='保存造型'>📷</button>
         </div>
       </div>
     </section>
@@ -92,6 +122,7 @@
 
   <p id='hud' aria-live='off'></p>
 
+  <!-- 挑战结算弹窗 -->
   <div id='resultOverlay' class='overlay' hidden>
     <div class='result-card' role='dialog' aria-modal='true' aria-labelledby='resultTitle'>
       <div id='resultShotWrap' class='result-shot-wrap'><div id='resultShotDom' class='result-shot-dom'></div></div>
@@ -99,28 +130,100 @@
       <div id='resultStars' class='stars'></div>
       <h2 id='resultTitle'>搭配完成</h2>
       <div id='resultScore' class='result-score'></div>
+      <div id='resultReward' class='result-reward' hidden></div>
       <div id='resultBreakdown' class='breakdown'></div>
       <p id='resultNote' class='result-note'></p>
       <div class='result-actions'>
-        <button id='retry' class='action'>再试一次</button>
-        <button id='next' class='action primary' hidden>下一关</button>
-        <button id='closeResult' class='action'>关闭</button>
+        <button id='retry' class='action' type='button'>再试一次</button>
+        <button id='next' class='action primary' type='button' hidden>🎲 下一关</button>
+        <button id='closeResult' class='action' type='button'>关闭</button>
       </div>
     </div>
   </div>
 
-  <section id='card'>
-    <img id='cardBg' class='card-bg' src='./assets/closet-scene.webp' alt=''>
-    <div class='card-veil' aria-hidden='true'></div>
-    <img id='cardHero' class='card-hero' src='./assets/hero-avatar-cutout.webp' alt='甜心衣橱主角立绘'>
-    <div class='card-content'>
-      <div class='card-badge'>✦</div>
-      <p class='eyebrow'>3D 动漫换装 · 主题搭配挑战</p>
-      <h1 id='card-title'>甜心衣橱</h1>
-      <p id='card-sub'>读懂委托里的线索，为她挑好服装与妆容</p>
-      <button id='start'>开始挑战</button>
+  <!-- 星钻盲盒 & 精品直兑弹窗 -->
+  <div id='gachaOverlay' class='overlay' hidden>
+    <div class='luxury-modal' role='dialog' aria-modal='true' aria-label='高定星钻礼盒与精品店'>
+      <div class='modal-head'>
+        <div>
+          <span class='modal-eyebrow'>ATELIER BOUTIQUE</span>
+          <h2>高定礼盒 &amp; 精品直兑</h2>
+        </div>
+        <div class='modal-head-right'>
+          <span class='modal-diamond'>💎 <b id='modalDiamonds'>120</b></span>
+          <button id='closeGacha' class='modal-close' type='button' aria-label='关闭'>✕</button>
+        </div>
+      </div>
+      <div class='modal-tabs' role='tablist'>
+        <button class='m-tab active' data-gtab='box' type='button'>🎁 星钻盲盒</button>
+        <button class='m-tab' data-gtab='shop' type='button'>🛍️ 精品直兑</button>
+      </div>
+      <div id='gachaBody' class='modal-body'></div>
     </div>
-    <p class='card-foot'>6 个主题委托 · 58 款多风格服装与套装 · 11 组妆造（色彩 / 五官 / 表情）· 隐藏属性推理</p>
+  </div>
+
+  <!-- 图鉴 & 成就徽章弹窗 -->
+  <div id='collectionOverlay' class='overlay' hidden>
+    <div class='luxury-modal' role='dialog' aria-modal='true' aria-label='穿搭图鉴与成就徽章'>
+      <div class='modal-head'>
+        <div>
+          <span class='modal-eyebrow'>LOOKBOOK &amp; HONORS</span>
+          <h2>穿搭图鉴 &amp; 成就墙</h2>
+        </div>
+        <div class='modal-head-right'>
+          <span class='modal-diamond'>💎 <b id='collDiamonds'>120</b></span>
+          <button id='closeCollection' class='modal-close' type='button' aria-label='关闭'>✕</button>
+        </div>
+      </div>
+      <div class='modal-tabs' role='tablist'>
+        <button class='m-tab active' data-ctab='sets' type='button'>👗 主题套装</button>
+        <button class='m-tab' data-ctab='ach' type='button'>🏆 成就徽章</button>
+        <button class='m-tab' data-ctab='log' type='button'>📜 委托风尚志</button>
+      </div>
+      <div id='collectionBody' class='modal-body'></div>
+    </div>
+  </div>
+
+  <!-- 写真馆海报预览弹窗 -->
+  <div id='posterOverlay' class='overlay' hidden>
+    <div class='luxury-modal poster-modal' role='dialog' aria-modal='true' aria-label='写真大片冲印预览'>
+      <div class='modal-head'>
+        <div>
+          <span class='modal-eyebrow'>ATELIER DARKROOM</span>
+          <h2>高清写真冲印</h2>
+        </div>
+        <button id='closePoster' class='modal-close' type='button' aria-label='关闭'>✕</button>
+      </div>
+      <div id='posterCanvasWrap' class='poster-wrap'></div>
+      <div class='poster-actions'>
+        <button id='downloadPoster' class='action primary' type='button'>📥 下载高清大片</button>
+        <button id='closePosterBtn' class='action' type='button'>返回调整</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 浅色优雅风高定首页 -->
+  <section id='card'>
+    <img id='cardBg' class='card-bg' src='./assets/doll/bg/bg_castle.webp' alt=''>
+    <div class='card-veil' aria-hidden='true'></div>
+    <div class='card-sparks' aria-hidden='true'><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class='card-content'>
+      <div class='card-brandline'><span class='gold-rule'></span><p class='eyebrow'>SWEET CLOSET · ATELIER</p><span class='gold-rule'></span></div>
+      <h1 id='card-title'>甜心衣橱</h1>
+      <p id='card-sub'>四季高定私藏 · 读懂主题线索，定格闪耀时刻</p>
+      <div id='cardStats' class='card-stats' aria-label='当前进度概览'></div>
+      <div class='card-cta'>
+        <button id='start' type='button'>开启高定衣橱</button>
+        <button id='startDaily' class='start-daily' type='button'>📅 今日限定打卡</button>
+      </div>
+    </div>
+    <div class='card-hero-frame' aria-hidden='true'>
+      <div class='hero-arch'>
+        <span class='arch-star top'>✦</span>
+        <img id='cardHero' class='card-hero' src='./assets/hero-avatar-cutout.webp' alt='甜心衣橱高定立绘'>
+      </div>
+    </div>
+    <p class='card-foot'>10 关四季随机 + 每日限定打卡 · 90 款高定与四季服饰 · 图鉴成就 &amp; 自由写真馆</p>
   </section>
 </div>
 <script type='module' src='./client.js'></script>

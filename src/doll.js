@@ -1,7 +1,10 @@
-// 纸娃娃渲染核心：把 AI 生成的服装图层按部位叠加渲染到 2D canvas
-//  - 舞台视图：全身纸娃娃
+// 纸娃娃渲染核心：把 AI 生成的服装图层按声明式防穿模规则叠加渲染到 2D canvas
+//  - 舞台视图：全身纸娃娃 / 自由模式写真馆
 //  - 妆造台视图：脸部放大特写（与全身共用同一张合成图，所见即所得）
 // 妆容通过「瞳色 / 唇色 / 腮红 / 眼影 / 睫型」五组五官实时着色，无需实时 3D 渲染。
+import { CATALOG } from './wardrobe3d.js';
+import { renderStudioComposite, DEFAULT_STUDIO } from './studio.js';
+
 const BODY = './assets/doll/body.webp';
 const MASK_IRIS = './assets/doll/makeup/mask_iris.webp';
 const MASK_LIPS = './assets/doll/makeup/mask_lips.webp';
@@ -129,6 +132,8 @@ export function createDoll(canvas) {
     tintWarp: null,
     tintWarpCanvas: null,
     tintCtx: null,
+    studio: { ...DEFAULT_STUDIO, stickers: [] },
+    studioMeta: {},
   };
 
   const HD_BOX = { x: 360, y: 100, w: 460, h: 520 };
@@ -811,13 +816,64 @@ export function createDoll(canvas) {
     if (st.selection.dress && st.selection.dress !== 'none') {
       return ['shoes', 'dress', 'hair', 'accessory'];
     }
-    if (st.selection.bottom === 'overall' && !['blazer', 'knit', 'leather', 'cardigan', 'hoodie', 'creamknit'].includes(st.selection.top)) {
+    const topSpec = CATALOG.top[st.selection.top]?.spec || {};
+    const botSpec = CATALOG.bottom[st.selection.bottom]?.spec || {};
+    if (botSpec.isOverall && !topSpec.outerwear) {
       return ['shoes', 'top', 'bottom', 'hair', 'accessory'];
     }
-    if (['long', 'mamian', 'jeans', 'cargo', 'greypants', 'plaidpants', 'starpants'].includes(st.selection.bottom) || st.selection.shoes === 'boot') {
+    if (botSpec.overShoes || st.selection.shoes === 'boot') {
       return ['shoes', 'bottom', 'top', 'hair', 'accessory'];
     }
     return ['bottom', 'shoes', 'top', 'hair', 'accessory'];
+  }
+
+  function getRenderItems() {
+    const base = getLayerOrder();
+    const out = [];
+    const accMap = st.selection.accessories && typeof st.selection.accessories === 'object'
+      ? st.selection.accessories
+      : null;
+    const hairSpec = CATALOG.hair[st.selection.hair]?.spec || {};
+    const earUnderHair = hairSpec.earCover === 'full';
+    const hasDress = !!(st.selection.dress && st.selection.dress !== 'none');
+    const wearSpec = hasDress
+      ? (CATALOG.dress[st.selection.dress]?.spec || {})
+      : (CATALOG.top[st.selection.top]?.spec || {});
+    const neckId = accMap && accMap.neck && accMap.neck !== 'none' ? accMap.neck : null;
+    const neckSpec = neckId ? (CATALOG.accessory[neckId]?.spec || {}) : {};
+    const neckUnderHair = !!neckId && neckSpec.layerPos === 'underHair';
+    // 高领/毛领斗篷下若佩戴锁骨项链，将其置于领口衣物之下防止穿模硬叠
+    const neckUnderGarment = neckUnderHair && !!wearSpec.highCollar && !!neckSpec.isCollarbone;
+
+    for (const slot of base) {
+      if (slot === 'dress' || slot === 'top') {
+        if (neckUnderGarment && neckId) out.push(['accessory', neckId]);
+        const id = st.selection[slot];
+        if (id && id !== 'none') out.push([slot, id]);
+      } else if (slot === 'hair') {
+        if (neckUnderHair && !neckUnderGarment && neckId) out.push(['accessory', neckId]);
+        if (accMap && earUnderHair && accMap.ear && accMap.ear !== 'none') {
+          out.push(['accessory', accMap.ear]);
+        }
+        const hid = st.selection.hair;
+        if (hid && hid !== 'none') out.push(['hair', hid]);
+      } else if (slot === 'accessory') {
+        if (accMap) {
+          if (neckId && !neckUnderHair) out.push(['accessory', neckId]);
+          if (!earUnderHair && accMap.ear && accMap.ear !== 'none') {
+            out.push(['accessory', accMap.ear]);
+          }
+          if (accMap.face && accMap.face !== 'none') out.push(['accessory', accMap.face]);
+          if (accMap.head && accMap.head !== 'none') out.push(['accessory', accMap.head]);
+        } else if (st.selection.accessory && st.selection.accessory !== 'none') {
+          out.push(['accessory', st.selection.accessory]);
+        }
+      } else {
+        const id = st.selection[slot];
+        if (id && id !== 'none') out.push([slot, id]);
+      }
+    }
+    return out;
   }
 
   // ---------- 主体合成（底板形变 + 妆容着色 + 表情细节 + 睫型 + 智能叠放） ----------
@@ -841,9 +897,7 @@ export function createDoll(canvas) {
     }
     drawExpressionFX(bctx);
     drawLash(bctx);
-    for (const slot of getLayerOrder()) {
-      const id = st.selection[slot];
-      if (!id || id === 'none') continue;
+    for (const [slot, id] of getRenderItems()) {
       const im = st.images.get(`${slot}:${id}`);
       if (im) bctx.drawImage(im, 0, 0, BODY_W, BODY_H);
     }
@@ -875,16 +929,21 @@ export function createDoll(canvas) {
     }
     drawExpressionFX(fctx, 2, -ZOOM.x * 2, -ZOOM.y * 2);
     drawLash(fctx, 2, -ZOOM.x * 2, -ZOOM.y * 2);
-    for (const slot of getLayerOrder()) {
-      const id = st.selection[slot];
-      if (!id || id === 'none') continue;
+    for (const [slot, id] of getRenderItems()) {
       const im = st.images.get(`${slot}:${id}`);
       if (im) fctx.drawImage(im, ZOOM.x, ZOOM.y, ZOOM.w, srcH, 0, 0, fw, fh);
     }
   }
 
   // ---------- 渲染入口 ----------
-  function renderTo(x, w, h, view) {
+  function renderTo(x, w, h, view, studioOverride = null) {
+    const stu = studioOverride || st.studio;
+    if (stu && stu.active && view !== 'face') {
+      if (!composeBody()) return;
+      renderStudioComposite(x, w, h, drawBackground, bodyCanvas, stu, st.studioMeta);
+      st.draws++;
+      return;
+    }
     x.clearRect(0, 0, w, h);
     drawBackground(x, w, h);
     if (!composeBody()) return;
@@ -935,8 +994,28 @@ export function createDoll(canvas) {
     const w = width, h = Math.round(width * ratio);
     c.width = w; c.height = h;
     renderTo(c.getContext('2d'), w, h, st.view);
-    // 画布可能被污染：不透明源（opaque origin）沙箱下加载的任何图片都会让 canvas 变脏，
-    // 此时 toDataURL 会抛 SecurityError。导出不可用时优雅降级，绝不让调用方崩掉。
+    try {
+      return c.toDataURL('image/png');
+    } catch (err) {
+      st.exportError = String(err && err.message ? err.message : err);
+      st.exportable = false;
+      return null;
+    }
+  }
+
+  function previewStudioCanvas(width = 480, height = 720, meta = null) {
+    if (!st.ready) return null;
+    if (meta) st.studioMeta = { ...meta };
+    const c = document.createElement('canvas');
+    c.width = width; c.height = height;
+    renderTo(c.getContext('2d'), width, height, 'full', { ...st.studio, active: true });
+    return c;
+  }
+
+  function exportPoster(width = 900, meta = null) {
+    const height = Math.round(width * 1.5);
+    const c = previewStudioCanvas(width, height, meta);
+    if (!c) return null;
     try {
       return c.toDataURL('image/png');
     } catch (err) {
@@ -948,18 +1027,16 @@ export function createDoll(canvas) {
 
   const markDirty = () => { st.dirty = true; st.tintDirty = true; };
 
-  // 直接插入 DOM 的造型画布：只渲染、不导出像素，因此不受画布污染影响。
-  // 用于结算页「搭配效果图」——在不透明源沙箱下也能正常显示角色。
   function previewCanvas(view = st.view, width = 236, height = 352) {
     if (!st.ready) return null;
     const c = document.createElement('canvas');
     c.width = width; c.height = height;
-    renderTo(c.getContext('2d'), width, height, view);
+    renderTo(c.getContext('2d'), width, height, view, { active: false });
     return c;
   }
 
   return {
-    load, render, snapshot, resize, setLayerIds, previewCanvas,
+    load, render, snapshot, resize, setLayerIds, previewCanvas, previewStudioCanvas, exportPoster,
     get ready() { return st.ready; },
     get error() { return st.error; },
     get view() { return st.view; },
@@ -971,10 +1048,15 @@ export function createDoll(canvas) {
     setMakeup(mk) { st.makeup = { ...mk }; st.tintDirty = true; st.dirty = true; render(); },
     setBackground(spec) { st.bgSpec = spec; st.dirty = true; render(); },
     setScene(id) { st.bgId = BG_SCENES.includes(id) ? id : null; st.dirty = true; render(); },
+    setStudio(cfg, meta) {
+      st.studio = { ...DEFAULT_STUDIO, ...(cfg || {}), stickers: Array.isArray(cfg?.stickers) ? [...cfg.stickers] : [] };
+      if (meta) st.studioMeta = { ...meta };
+      st.dirty = true; render();
+    },
     invalidate() { markDirty(); render(); },
     stats() {
-      const order = getLayerOrder();
-      const layers = order.reduce((n, s) => n + (st.images.get(`${s}:${st.selection[s]}`) ? 1 : 0), 0);
+      const items = getRenderItems();
+      const layers = items.reduce((n, [s, id]) => n + (st.images.get(`${s}:${id}`) ? 1 : 0), 0);
       const loaded = LAYER_ORDER.reduce((n, s) => n + (st.layerIds[s] || []).filter((id) => st.images.has(`${s}:${id}`)).length, 0);
       return { fps: 0, triangles: 0, calls: layers + 2, layers, loaded, draws: st.draws, ready: st.ready, view: st.view, faceWarp: !!st.bodyWarp, shape: st.geoKey || '' };
     },
