@@ -88,5 +88,13 @@
  "accessory:goldmoon_ear": "accessory_goldmoon_ear.webp",
  "accessory:crystal_neck": "accessory_crystal_neck.webp",
  "accessory:velvetbag": "accessory_velvetbag.webp",
- "accessory:starhalo": "accessory_starhalo.webp"
+ "accessory:starhalo": "accessory_starhalo.webp",
+ "dress:miao": "dress_miao.webp",
+ "dress:tibetan": "dress_tibetan.webp",
+ "dress:dai": "dress_dai.webp",
+ "dress:uyghur": "dress_uyghur.webp",
+ "shoes:ethnicboot": "shoes_ethnicboot.webp",
+ "accessory:miao_crown": "accessory_miao_crown.webp",
+ "accessory:uyghur_cap": "accessory_uyghur_cap.webp",
+ "accessory:miao_ear": "accessory_miao_ear.webp"
 }

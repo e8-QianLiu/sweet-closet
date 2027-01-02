@@ -1,4 +1,4 @@
-// 穿搭图鉴（8 套主题风尚套装）与成就徽章墙（12 项里程碑 + 可佩戴专属称号）
+// 穿搭图鉴（10 套主题风尚套装）与成就徽章墙（12 项里程碑 + 可佩戴专属称号）
 import { isItemUnlocked, GACHA_POOL } from './gacha.js';
 
 export const SET_REWARD = 50;
@@ -88,6 +88,26 @@ export const STYLE_SETS = [
       { slot: 'accessory', id: 'starhalo' },
     ],
     hair: 'wavy', bg: 'moon',
+  },
+  {
+    id: 'miao_silver', name: '苗疆银蝶套', season: 'autumn', desc: '靛蓝绯红苗族盛装与银角凤冠相映，步履生风铃声清脆。',
+    items: [
+      { slot: 'dress', id: 'miao' },
+      { slot: 'shoes', id: 'ethnicboot' },
+      { slot: 'accessory', id: 'miao_crown' },
+      { slot: 'accessory', id: 'miao_ear' },
+    ],
+    hair: 'hime', bg: 'moon',
+  },
+  {
+    id: 'silkroad_dance', name: '西域霓裳套', season: 'summer', desc: '艾德莱斯丝绸舞裙配金绣小花帽，宛若丝路月色中的飞天舞者。',
+    items: [
+      { slot: 'dress', id: 'uyghur' },
+      { slot: 'shoes', id: 'ethnicboot' },
+      { slot: 'accessory', id: 'uyghur_cap' },
+      { slot: 'accessory', id: 'miao_ear' },
+    ],
+    hair: 'wavy', bg: 'castle',
   },
 ];
 

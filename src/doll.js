@@ -123,6 +123,10 @@ export function createDoll(canvas) {
     shape: null,
     geoKey: null,
     ops: null,
+    outlineOps: null,
+    outlineBox: null,
+    outlineKey: null,
+    layerWarpCache: new Map(),
     warpBox: null,
     bodyWarp: null,
     bodyWarpHD: null,
@@ -230,11 +234,10 @@ export function createDoll(canvas) {
     return Math.pow(1 - d2, 1.4);
   };
 
-  // 采样链：每个 op 描述「某个局部区域里，输出像素该回到源图的哪个位置」
-  function buildOps(sh) {
+  // 轮廓形变（脸宽 / 下颌 / 下巴）：同时作用在素体与头发/耳饰图层，避免换脸出现黑边或缝隙
+  function buildOutlineOps(sh) {
     const ops = [];
     const add = (cx, cy, rx, ry, fn) => ops.push({ x0: cx - rx, y0: cy - ry, x1: cx + rx, y1: cy + ry, w: ellipseW(cx, cy, rx, ry), fn });
-
     // 脸宽：颧侧轮廓外扩/内收（正 = 更宽）
     if (sh.faceW) {
       add(GEOM.faceL.cx, GEOM.faceL.cy, 58, 56, (p, w) => { p.x += sh.faceW * w; });
@@ -247,6 +250,13 @@ export function createDoll(canvas) {
     }
     // 下巴长度（正 = 更长）
     if (sh.faceChin) add(GEOM.chin.cx, GEOM.chin.cy, 58, 34, (p, w) => { p.y -= sh.faceChin * w; });
+    return ops;
+  }
+
+  // 采样链：每个 op 描述「某个局部区域里，输出像素该回到源图的哪个位置」
+  function buildOps(sh, outlineOps = null) {
+    const ops = outlineOps ? [...outlineOps] : buildOutlineOps(sh);
+    const add = (cx, cy, rx, ry, fn) => ops.push({ x0: cx - rx, y0: cy - ry, x1: cx + rx, y1: cy + ry, w: ellipseW(cx, cy, rx, ry), fn });
 
     // 眉毛：抬眉 / 挑眉 / 加粗
     if (sh.browLift || sh.browTilt || sh.browSy !== 1) {
@@ -327,9 +337,9 @@ export function createDoll(canvas) {
     return ops;
   }
 
-  function applyOps(x, y) {
+  function applyOps(x, y, opsOverride = null) {
     P.x = x; P.y = y;
-    const list = st.ops;
+    const list = opsOverride || st.ops;
     if (!list) return P;
     for (let i = 0; i < list.length; i++) {
       const o = list[i];
@@ -363,7 +373,8 @@ export function createDoll(canvas) {
   }
 
   // 把 srcData 的 box 区域按当前采样链重采样（支持 1x 全身与 2x 高清面部）
-  function warpBox(srcData, box, scale = 1, offX = 0, offY = 0) {
+  // 透明边界像素改用非负双线性预乘 alpha 插值，消除 Catmull-Rom 负旁瓣造成的黑边/振铃
+  function warpBox(srcData, box, scale = 1, offX = 0, offY = 0, opsOverride = null) {
     const bw = box.w * scale, bh = box.h * scale;
     const out = new ImageData(bw, bh);
     const src = srcData.data, SW = srcData.width, SH = srcData.height;
@@ -373,35 +384,67 @@ export function createDoll(canvas) {
     for (let j = 0; j < bh; j++) {
       const y = box.y + j / scale;
       for (let i = 0; i < bw; i++) {
-        const p = applyOps(box.x + i / scale, y);
+        const p = applyOps(box.x + i / scale, y, opsOverride);
         let sx = (p.x - offX) * scale, sy = (p.y - offY) * scale;
         if (sx < 0) sx = 0; else if (sx > SW - 1) sx = SW - 1;
         if (sy < 0) sy = 0; else if (sy > SH - 1) sy = SH - 1;
         const x0 = sx | 0, y0 = sy | 0;
-        cubicW(sx - x0, wx);
-        cubicW(sy - y0, wy);
-        let ar = 0, ag = 0, ab = 0, aa = 0;
-        for (let ky = 0; ky < 4; ky++) {
-          const yy = y0 - 1 + ky;
-          if (yy < 0 || yy >= SH) continue;
-          const wyv = wy[ky];
-          if (wyv === 0) continue;
+        let minA = 255;
+        for (let ky = -1; ky <= 2; ky++) {
+          const yy = y0 + ky;
+          if (yy < 0 || yy >= SH) { minA = 0; break; }
           const row = yy * SW;
-          for (let kx = 0; kx < 4; kx++) {
-            const xx = x0 - 1 + kx;
-            if (xx < 0 || xx >= SW) continue;
-            const w = wyv * wx[kx];
-            if (w === 0) continue;
-            const q = (row + xx) * 4;
-            const a = src[q + 3] * w;
-            ar += src[q] * a; ag += src[q + 1] * a; ab += src[q + 2] * a; aa += a;
+          for (let kx = -1; kx <= 2; kx++) {
+            const xx = x0 + kx;
+            if (xx < 0 || xx >= SW) { minA = 0; break; }
+            const a = src[(row + xx) * 4 + 3];
+            if (a < minA) minA = a;
           }
+          if (minA < 250) break;
         }
-        if (aa > 0.5) {
-          od[o] = Math.max(0, Math.min(255, (ar / aa) | 0));
-          od[o + 1] = Math.max(0, Math.min(255, (ag / aa) | 0));
-          od[o + 2] = Math.max(0, Math.min(255, (ab / aa) | 0));
-          od[o + 3] = Math.max(0, Math.min(255, aa | 0));
+        if (minA < 250) {
+          // 边缘平滑双线性预乘 alpha 插值（零振铃/零黑边）
+          const fx = sx - x0, fy = sy - y0;
+          const x1 = x0 + 1 < SW ? x0 + 1 : x0;
+          const y1 = y0 + 1 < SH ? y0 + 1 : y0;
+          const q00 = (y0 * SW + x0) * 4, q10 = (y0 * SW + x1) * 4;
+          const q01 = (y1 * SW + x0) * 4, q11 = (y1 * SW + x1) * 4;
+          const w00 = (1 - fx) * (1 - fy), w10 = fx * (1 - fy);
+          const w01 = (1 - fx) * fy, w11 = fx * fy;
+          const a00 = src[q00 + 3] * w00, a10 = src[q10 + 3] * w10;
+          const a01 = src[q01 + 3] * w01, a11 = src[q11 + 3] * w11;
+          const aa = a00 + a10 + a01 + a11;
+          if (aa > 0.5) {
+            od[o] = Math.max(0, Math.min(255, Math.round((src[q00] * a00 + src[q10] * a10 + src[q01] * a01 + src[q11] * a11) / aa)));
+            od[o + 1] = Math.max(0, Math.min(255, Math.round((src[q00 + 1] * a00 + src[q10 + 1] * a10 + src[q01 + 1] * a01 + src[q11 + 1] * a11) / aa)));
+            od[o + 2] = Math.max(0, Math.min(255, Math.round((src[q00 + 2] * a00 + src[q10 + 2] * a10 + src[q01 + 2] * a01 + src[q11 + 2] * a11) / aa)));
+            od[o + 3] = Math.max(0, Math.min(255, Math.round(aa)));
+          }
+        } else {
+          // 实心内部保留锐利 Catmull-Rom 双三次插值
+          cubicW(sx - x0, wx);
+          cubicW(sy - y0, wy);
+          let ar = 0, ag = 0, ab = 0, aa = 0;
+          for (let ky = 0; ky < 4; ky++) {
+            const yy = y0 - 1 + ky;
+            const wyv = wy[ky];
+            if (wyv === 0) continue;
+            const row = yy * SW;
+            for (let kx = 0; kx < 4; kx++) {
+              const xx = x0 - 1 + kx;
+              const w = wyv * wx[kx];
+              if (w === 0) continue;
+              const q = (row + xx) * 4;
+              const a = src[q + 3] * w;
+              ar += src[q] * a; ag += src[q + 1] * a; ab += src[q + 2] * a; aa += a;
+            }
+          }
+          if (aa > 0.5) {
+            od[o] = Math.max(0, Math.min(255, (ar / aa) | 0));
+            od[o + 1] = Math.max(0, Math.min(255, (ag / aa) | 0));
+            od[o + 2] = Math.max(0, Math.min(255, (ab / aa) | 0));
+            od[o + 3] = Math.max(0, Math.min(255, aa | 0));
+          }
         }
         o += 4;
       }
@@ -409,29 +452,84 @@ export function createDoll(canvas) {
     return out;
   }
 
-  // 参数变化时重建：采样链 + 底板形变块（缓存，重复渲染零开销）
-  function refreshShape() {
-    const sh = shapeOf(st.makeup);
-    st.shape = sh;
-    const key = SHAPE_GEOM_KEYS.map((k) => sh[k]).join('|');
-    if (key === st.geoKey) return;
-    st.geoKey = key;
-    st.tintWarp = null;
-    const ops = buildOps(sh);
-    if (!st.canWarp || !ops.length) { st.ops = null; st.bodyWarp = null; st.bodyWarpHD = null; st.warpBox = null; return; }
-    st.ops = ops;
+  function calcOpsBox(ops) {
     let x0 = BODY_W, y0 = BODY_H, x1 = 0, y1 = 0;
     for (const op of ops) {
       if (op.x0 < x0) x0 = op.x0; if (op.y0 < y0) y0 = op.y0;
       if (op.x1 > x1) x1 = op.x1; if (op.y1 > y1) y1 = op.y1;
     }
-    // 严格钳制在 HD_BOX 内，防止 2x 高清面部形变越界
     x0 = Math.max(HD_BOX.x, Math.floor(x0) - 4); y0 = Math.max(HD_BOX.y, Math.floor(y0) - 4);
     x1 = Math.min(HD_BOX.x + HD_BOX.w - 1, Math.ceil(x1) + 4); y1 = Math.min(HD_BOX.y + HD_BOX.h - 1, Math.ceil(y1) + 4);
-    const box = { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+    return { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+  }
+
+  // 参数变化时重建：采样链 + 底板形变块（缓存，重复渲染零开销）
+  function refreshShape() {
+    const sh = shapeOf(st.makeup);
+    st.shape = sh;
+    const oKey = `${sh.faceW}|${sh.faceJaw}|${sh.faceChin}`;
+    if (oKey !== st.outlineKey) {
+      st.outlineKey = oKey;
+      st.layerWarpCache.clear();
+      const oOps = buildOutlineOps(sh);
+      st.outlineOps = (st.canWarp && oOps.length) ? oOps : null;
+      st.outlineBox = st.outlineOps ? calcOpsBox(st.outlineOps) : null;
+    }
+    const key = SHAPE_GEOM_KEYS.map((k) => sh[k]).join('|');
+    if (key === st.geoKey) return;
+    st.geoKey = key;
+    st.tintWarp = null;
+    const ops = buildOps(sh, st.outlineOps || []);
+    if (!st.canWarp || !ops.length) { st.ops = null; st.bodyWarp = null; st.bodyWarpHD = null; st.warpBox = null; return; }
+    st.ops = ops;
+    const box = calcOpsBox(ops);
     st.warpBox = box;
     st.bodyWarp = warpBox(st.bodyPix, box, 1, 0, 0);
     st.bodyWarpHD = null; // 按需在 face 视图下生成
+  }
+
+  // 对头发与耳饰同步应用脸部轮廓液化，确保换脸（瘦脸/尖下巴）时发际与下颌严丝合缝
+  function getWarpedLayer(slot, id, im, scale = 1, srcH = BODY_H) {
+    const isEar = slot === 'accessory' && CATALOG.accessory[id]?.spec?.category === 'ear';
+    if (!st.canWarp || !st.outlineOps || !st.outlineBox || (slot !== 'hair' && !isEar)) return null;
+    const cacheKey = `${slot}:${id}|${st.outlineKey}|${scale}|${scale === 2 ? Math.round(srcH) : 0}`;
+    if (st.layerWarpCache.has(cacheKey)) return st.layerWarpCache.get(cacheKey);
+    const c = document.createElement('canvas');
+    try {
+      if (scale === 1) {
+        c.width = BODY_W; c.height = BODY_H;
+        const cx = c.getContext('2d', { willReadFrequently: true });
+        cx.drawImage(im, 0, 0, BODY_W, BODY_H);
+        const box = st.outlineBox;
+        const src = cx.getImageData(0, 0, BODY_W, BODY_H);
+        cx.putImageData(warpBox(src, box, 1, 0, 0, st.outlineOps), box.x, box.y);
+      } else {
+        const z = ZOOM;
+        const fw = z.w * 2, fh = Math.round(srcH * 2);
+        c.width = fw; c.height = fh;
+        const cx = c.getContext('2d', { willReadFrequently: true });
+        cx.imageSmoothingEnabled = true;
+        cx.imageSmoothingQuality = 'high';
+        cx.drawImage(im, z.x, z.y, z.w, srcH, 0, 0, fw, fh);
+        const ob = st.outlineBox;
+        const ix0 = Math.max(z.x, ob.x), iy0 = Math.max(z.y, ob.y);
+        const ix1 = Math.min(z.x + z.w - 1, ob.x + ob.w - 1);
+        const iy1 = Math.min(z.y + Math.floor(srcH) - 1, ob.y + ob.h - 1);
+        if (ix1 >= ix0 && iy1 >= iy0) {
+          const ibox = { x: ix0, y: iy0, w: ix1 - ix0 + 1, h: iy1 - iy0 + 1 };
+          const src = cx.getImageData(0, 0, fw, fh);
+          cx.putImageData(warpBox(src, ibox, 2, z.x, z.y, st.outlineOps), (ix0 - z.x) * 2, (iy0 - z.y) * 2);
+        }
+      }
+      st.layerWarpCache.set(cacheKey, c);
+      if (st.layerWarpCache.size > 24) {
+        const first = st.layerWarpCache.keys().next().value;
+        st.layerWarpCache.delete(first);
+      }
+      return c;
+    } catch (err) {
+      return null;
+    }
   }
 
   // 妆容着色层同步形变（唇色/瞳色/腮红跟着五官走，不会错位）
@@ -908,7 +1006,9 @@ export function createDoll(canvas) {
     drawLash(bctx);
     for (const [slot, id] of getRenderItems()) {
       const im = st.images.get(`${slot}:${id}`);
-      if (im) bctx.drawImage(im, 0, 0, BODY_W, BODY_H);
+      if (!im) continue;
+      const wIm = getWarpedLayer(slot, id, im, 1, BODY_H);
+      bctx.drawImage(wIm || im, 0, 0, BODY_W, BODY_H);
     }
     st.dirty = false;
     return true;
@@ -940,7 +1040,10 @@ export function createDoll(canvas) {
     drawLash(fctx, 2, -ZOOM.x * 2, -ZOOM.y * 2);
     for (const [slot, id] of getRenderItems()) {
       const im = st.images.get(`${slot}:${id}`);
-      if (im) fctx.drawImage(im, ZOOM.x, ZOOM.y, ZOOM.w, srcH, 0, 0, fw, fh);
+      if (!im) continue;
+      const wIm = getWarpedLayer(slot, id, im, 2, srcH);
+      if (wIm) fctx.drawImage(wIm, 0, 0);
+      else fctx.drawImage(im, ZOOM.x, ZOOM.y, ZOOM.w, srcH, 0, 0, fw, fh);
     }
   }
 

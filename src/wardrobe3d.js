@@ -38,6 +38,10 @@ const DRESS = {
   silkgrad:    { label: '紫蓝渐变丝绸裙', tags: ['dreamy', 'elegant', 'glam'],   colorKey: 'purple', collection: 'gala',   color: '#a994e8', accent: '#fff7ea', style: '华丽礼服', seasons: ['spring', 'summer', 'autumn'] },
   lemonwhite:  { label: '淡黄白双拼短裙', tags: ['fresh', 'cute', 'sweet'],      colorKey: 'amber',  collection: 'picnic', color: '#f9eb9c', accent: '#ffffff', style: '清新学院', seasons: ['spring', 'summer'] },
   wintercloak: { label: '雪绒红斗篷冬裙', tags: ['sweet', 'elegant', 'dreamy'],  colorKey: 'red',    collection: 'gala',   color: '#9e2136', accent: '#fcf6ee', style: '冬日斗篷', seasons: ['winter'], highCollar: true },
+  miao:        { label: '银蝶苗族盛装',   tags: ['glam', 'elegant', 'dreamy'],   colorKey: 'blue',   collection: 'gala',   color: '#243458', accent: '#dfe4ee', style: '苗族盛装', seasons: ['spring', 'autumn', 'winter'], highCollar: true },
+  tibetan:     { label: '雪域藏锦长袍',   tags: ['elegant', 'glam', 'cozy'],     colorKey: 'red',    collection: 'gala',   color: '#8f1f2f', accent: '#e8bd63', style: '雪域藏服', seasons: ['autumn', 'winter'], highCollar: true },
+  dai:         { label: '碧羽傣族孔雀裙', tags: ['elegant', 'fresh', 'dreamy'],  colorKey: 'green',  collection: 'tea',    color: '#2ea89c', accent: '#e8c468', style: '傣族风情', seasons: ['spring', 'summer'] },
+  uyghur:      { label: '石榴艾德莱斯裙', tags: ['glam', 'sweet', 'fresh'],      colorKey: 'red',    collection: 'candy',  color: '#c82b44', accent: '#f2b94c', style: '西域风情', seasons: ['spring', 'summer', 'autumn'] },
 };
 
 const HAIR = {
@@ -103,6 +107,7 @@ const SHOES = {
   creamheel:   { label: '奶白厚底高跟皮鞋', tags: ['elegant', 'sweet', 'dreamy'], colorKey: 'white', collection: 'candy',  color: '#f3ebdd', seasons: ['spring', 'summer', 'autumn'] },
   snowboot:    { label: '焦糖毛绒雪地靴',   tags: ['cozy', 'cute', 'sweet'],     colorKey: 'amber',  collection: 'picnic', color: '#a86e42', seasons: ['winter'] },
   crystalheel: { label: '水晶丝带芭蕾高跟', gacha: true, rarity: 'SR', price: 90, tags: ['glam', 'elegant', 'dreamy'], colorKey: 'white', collection: 'gala', color: '#dce4f4', seasons: ['spring', 'summer', 'autumn', 'winter'] },
+  ethnicboot:  { label: '织金民族绣花靴',   tags: ['elegant', 'glam', 'cozy'],   colorKey: 'red',    collection: 'gala',   color: '#9b1f32', seasons: ['spring', 'autumn', 'winter'] },
 };
 
 const ACCESSORY = {
@@ -119,12 +124,15 @@ const ACCESSORY = {
   laceberet:   { label: '蕾丝羽毛黑贝雷帽', category: 'head', tags: ['elegant', 'glam', 'dreamy'], colorKey: 'black', collection: 'gala',   color: '#26222f', seasons: ['autumn', 'winter'] },
   earmuff:     { label: '奶白毛绒耳罩',     category: 'head', tags: ['cozy', 'cute', 'sweet'],     colorKey: 'white', collection: 'picnic', color: '#faf3ea', seasons: ['winter'] },
   starhalo:    { label: '星冠鎏金水晶发饰', category: 'head', gacha: true, rarity: 'SSR', price: 120, tags: ['glam', 'dreamy', 'elegant'], colorKey: 'gold', collection: 'gala', color: '#ecd084', seasons: ['spring', 'summer', 'autumn', 'winter'] },
+  miao_crown:  { label: '苗银蝶凤冠',       category: 'head', tags: ['glam', 'elegant', 'dreamy'], colorKey: 'white', collection: 'gala',   color: '#dde3ee', seasons: ['spring', 'summer', 'autumn', 'winter'] },
+  uyghur_cap:  { label: '金绣花帽朵帕',     category: 'head', tags: ['sweet', 'glam', 'fresh'],    colorKey: 'red',   collection: 'candy',  color: '#9e1c34', seasons: ['spring', 'summer', 'autumn', 'winter'] },
   // 耳饰 (ear)
   pearl_ear:   { label: '珍珠吊坠耳环',     category: 'ear',  tags: ['elegant', 'sweet', 'calm'],  colorKey: 'white', collection: 'tea',    color: '#f8f3ec', seasons: ['spring', 'summer', 'autumn', 'winter'] },
   star_ear:    { label: '银色星月耳坠',     category: 'ear',  tags: ['dreamy', 'fresh', 'glam'],   colorKey: 'blue',  collection: 'gala',   color: '#dbe2f2', seasons: ['spring', 'summer', 'autumn', 'winter'] },
   heart_ear:   { label: '红宝石爱心耳钉',   category: 'ear',  tags: ['sweet', 'cute', 'glam'],     colorKey: 'red',   collection: 'candy',  color: '#c9223e', seasons: ['spring', 'summer', 'autumn', 'winter'] },
   bow_ear:     { label: '蝴蝶结流苏耳饰',   category: 'ear',  tags: ['cute', 'sweet', 'dreamy'],   colorKey: 'pink',  collection: 'picnic', color: '#f7aec8', seasons: ['spring', 'summer', 'autumn'] },
   goldmoon_ear:{ label: '星月鎏金流苏耳坠', category: 'ear',  gacha: true, rarity: 'SR', price: 90, tags: ['dreamy', 'glam', 'elegant'], colorKey: 'gold', collection: 'gala', color: '#f0cc74', seasons: ['spring', 'summer', 'autumn', 'winter'] },
+  miao_ear:    { label: '苗银铃铛流苏耳坠', category: 'ear',  tags: ['elegant', 'glam', 'dreamy'], colorKey: 'white', collection: 'gala',   color: '#dce2ec', seasons: ['spring', 'summer', 'autumn', 'winter'] },
   // 颈饰 (neck)
   pearl_neck:  { label: '珍珠锁骨项链',     category: 'neck', layerPos: 'underHair', isCollarbone: true, tags: ['elegant', 'dreamy', 'calm'], colorKey: 'white', collection: 'gala',   color: '#f7f1e8', seasons: ['spring', 'summer', 'autumn', 'winter'] },
   choker:      { label: '丝绒红钻颈链',     category: 'neck', layerPos: 'underHair', tags: ['glam', 'elegant', 'sweet'],  colorKey: 'black', collection: 'gala',   color: '#2c2230', seasons: ['spring', 'autumn', 'winter'] },
