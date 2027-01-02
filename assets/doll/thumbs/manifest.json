@@ -96,5 +96,19 @@
  "shoes:ethnicboot": "shoes_ethnicboot.webp",
  "accessory:miao_crown": "accessory_miao_crown.webp",
  "accessory:uyghur_cap": "accessory_uyghur_cap.webp",
- "accessory:miao_ear": "accessory_miao_ear.webp"
+ "accessory:miao_ear": "accessory_miao_ear.webp",
+ "accessory:furhat": "accessory_furhat.webp",
+ "hair:sidepony": "hair_sidepony.webp",
+ "hair:wolfcut": "hair_wolfcut.webp",
+ "hair:brownbraids": "hair_brownbraids.webp",
+ "bottom:graymini": "bottom_graymini.webp",
+ "top:icecoat": "top_icecoat.webp",
+ "dress:emeraldgown": "dress_emeraldgown.webp",
+ "dress:blackballoon": "dress_blackballoon.webp",
+ "bottom:graymermaid": "bottom_graymermaid.webp",
+ "bottom:brownculotte": "bottom_brownculotte.webp",
+ "top:stripesweater": "top_stripesweater.webp",
+ "dress:redfloral": "dress_redfloral.webp",
+ "bottom:denimculotte": "bottom_denimculotte.webp",
+ "dress:lightdenimoverall": "dress_lightdenimoverall.webp"
 }

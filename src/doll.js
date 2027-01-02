@@ -489,10 +489,12 @@ export function createDoll(canvas) {
   }
 
   // 对头发与耳饰同步应用脸部轮廓液化，确保换脸（瘦脸/尖下巴）时发际与下颌严丝合缝
-  function getWarpedLayer(slot, id, im, scale = 1, srcH = BODY_H) {
+  function getWarpedLayer(slot, id, im, scale = 1, srcX = 0, srcY = 0, srcW = BODY_W, srcH = BODY_H) {
     const isEar = slot === 'accessory' && CATALOG.accessory[id]?.spec?.category === 'ear';
     if (!st.canWarp || !st.outlineOps || !st.outlineBox || (slot !== 'hair' && !isEar)) return null;
-    const cacheKey = `${slot}:${id}|${st.outlineKey}|${scale}|${scale === 2 ? Math.round(srcH) : 0}`;
+    const hatClip = (slot === 'hair' && st.selection.accessory.includes('furhat')) ? 1 : 0;
+    const regionKey = scale === 2 ? `${Math.round(srcX)},${Math.round(srcY)},${Math.round(srcW)},${Math.round(srcH)}` : '1x';
+    const cacheKey = `${slot}:${id}|${st.outlineKey}|${scale}|${hatClip}|${regionKey}`;
     if (st.layerWarpCache.has(cacheKey)) return st.layerWarpCache.get(cacheKey);
     const c = document.createElement('canvas');
     try {
@@ -504,21 +506,20 @@ export function createDoll(canvas) {
         const src = cx.getImageData(0, 0, BODY_W, BODY_H);
         cx.putImageData(warpBox(src, box, 1, 0, 0, st.outlineOps), box.x, box.y);
       } else {
-        const z = ZOOM;
-        const fw = z.w * 2, fh = Math.round(srcH * 2);
+        const fw = Math.round(srcW * 2), fh = Math.round(srcH * 2);
         c.width = fw; c.height = fh;
         const cx = c.getContext('2d', { willReadFrequently: true });
         cx.imageSmoothingEnabled = true;
         cx.imageSmoothingQuality = 'high';
-        cx.drawImage(im, z.x, z.y, z.w, srcH, 0, 0, fw, fh);
+        cx.drawImage(im, srcX, srcY, srcW, srcH, 0, 0, fw, fh);
         const ob = st.outlineBox;
-        const ix0 = Math.max(z.x, ob.x), iy0 = Math.max(z.y, ob.y);
-        const ix1 = Math.min(z.x + z.w - 1, ob.x + ob.w - 1);
-        const iy1 = Math.min(z.y + Math.floor(srcH) - 1, ob.y + ob.h - 1);
+        const ix0 = Math.max(srcX, ob.x), iy0 = Math.max(srcY, ob.y);
+        const ix1 = Math.min(srcX + srcW - 1, ob.x + ob.w - 1);
+        const iy1 = Math.min(srcY + Math.floor(srcH) - 1, ob.y + ob.h - 1);
         if (ix1 >= ix0 && iy1 >= iy0) {
           const ibox = { x: ix0, y: iy0, w: ix1 - ix0 + 1, h: iy1 - iy0 + 1 };
           const src = cx.getImageData(0, 0, fw, fh);
-          cx.putImageData(warpBox(src, ibox, 2, z.x, z.y, st.outlineOps), (ix0 - z.x) * 2, (iy0 - z.y) * 2);
+          cx.putImageData(warpBox(src, ibox, 2, srcX, srcY, st.outlineOps), (ix0 - srcX) * 2, (iy0 - srcY) * 2);
         }
       }
       st.layerWarpCache.set(cacheKey, c);
@@ -640,6 +641,192 @@ export function createDoll(canvas) {
     }
     st.tint = c;
     st.tintDirty = false;
+  }
+
+  // 真实人眼质感层：上睑投影、深邃角膜缘环、真实黑瞳孔与湿润高光（作用于所有眼型）
+  function drawRealisticEyes(x, scale = 1, ox = 0, oy = 0) {
+    if (!st.face) return;
+    x.save();
+    x.translate(ox, oy);
+    x.scale(scale, scale);
+
+    for (const e of GEOM.eyes) {
+      const { cx, cy } = e;
+      const c = forwardMap(cx, cy);
+      const rx = Math.max(8, Math.abs(forwardMap(cx + 15.5, cy).x - c.x));
+      const ry = Math.max(8, Math.abs(forwardMap(cx, cy + 15.5).y - c.y));
+
+      // 1. 虹膜外缘角膜缘暗环（Limbal ring）与立体景深
+      x.save();
+      x.translate(c.x, c.y);
+      x.scale(1, ry / rx);
+      const irisGrd = x.createRadialGradient(0, 0, rx * 0.35, 0, 0, rx * 1.02);
+      irisGrd.addColorStop(0, 'rgba(0, 0, 0, 0)');
+      irisGrd.addColorStop(0.68, 'rgba(22, 14, 18, 0.14)');
+      irisGrd.addColorStop(0.88, 'rgba(20, 12, 16, 0.44)');
+      irisGrd.addColorStop(1, 'rgba(18, 10, 14, 0.62)');
+      x.fillStyle = irisGrd;
+      x.beginPath();
+      x.arc(0, 0, rx * 1.02, 0, Math.PI * 2);
+      x.fill();
+
+      // 2. 下半部柔和通透折光（真实人眼虹膜受光）
+      const bounce = x.createRadialGradient(0, rx * 0.36, 0, 0, rx * 0.36, rx * 0.62);
+      bounce.addColorStop(0, 'rgba(255, 244, 232, 0.18)');
+      bounce.addColorStop(1, 'rgba(255, 244, 232, 0)');
+      x.fillStyle = bounce;
+      x.beginPath();
+      x.arc(0, rx * 0.36, rx * 0.62, 0, Math.PI * 2);
+      x.fill();
+
+      // 3. 上眼睑自然投下的真实阴影（减弱动漫塑料反光）
+      const topSh = x.createLinearGradient(0, -rx * 1.05, 0, rx * 0.08);
+      topSh.addColorStop(0, 'rgba(30, 18, 24, 0.56)');
+      topSh.addColorStop(0.45, 'rgba(34, 20, 26, 0.24)');
+      topSh.addColorStop(1, 'rgba(34, 20, 26, 0)');
+      x.fillStyle = topSh;
+      x.beginPath();
+      x.arc(0, 0, rx * 1.0, Math.PI * 0.95, Math.PI * 2.05);
+      x.closePath();
+      x.fill();
+
+      // 4. 真实深邃黑瞳孔（约占虹膜半径 34%）
+      const pr = rx * 0.34;
+      const pupGrd = x.createRadialGradient(0, 0, pr * 0.45, 0, 0, pr * 1.15);
+      pupGrd.addColorStop(0, 'rgba(14, 10, 14, 0.92)');
+      pupGrd.addColorStop(0.75, 'rgba(18, 12, 18, 0.86)');
+      pupGrd.addColorStop(1, 'rgba(22, 14, 20, 0)');
+      x.fillStyle = pupGrd;
+      x.beginPath();
+      x.arc(0, 0, pr * 1.15, 0, Math.PI * 2);
+      x.fill();
+
+      // 5. 湿润角膜主高光 + 微弱对侧反光点
+      x.fillStyle = 'rgba(255, 252, 248, 0.86)';
+      x.beginPath();
+      x.ellipse(-rx * 0.30, -rx * 0.26, rx * 0.14, rx * 0.10, -0.35, 0, Math.PI * 2);
+      x.fill();
+      x.fillStyle = 'rgba(255, 250, 246, 0.45)';
+      x.beginPath();
+      x.arc(rx * 0.28, rx * 0.26, rx * 0.06, 0, Math.PI * 2);
+      x.fill();
+      x.restore();
+    }
+    x.restore();
+  }
+
+  // 特定眼型妆效：柔和 3D 双眼皮折痕、立体暗色卧蚕（无生硬横线）、拉长眼尾与根根分明纤长睫毛
+  function drawEyeStyleFX(x, scale = 1, ox = 0, oy = 0) {
+    if (mkValue('眼型') !== 'slender' || !st.face) return;
+    x.save();
+    x.translate(ox, oy);
+    x.scale(scale, scale);
+    x.lineCap = 'round';
+    x.lineJoin = 'round';
+
+    for (const e of GEOM.eyes) {
+      const { cx, cy, dir } = e;
+
+      // 1. 柔和 3D 双眼皮折痕（中间略深、两端自然虚化消失，绝不画生硬细线）
+      const creasePts = [];
+      for (let i = 0; i <= 8; i++) {
+        const t = i / 8;
+        const lx = cx + dir * (-18 + t * 44);
+        const ly = cy - 23.0 + (t - 0.36) * (t - 0.36) * 15;
+        creasePts.push(forwardMap(lx, ly));
+      }
+      x.save();
+      x.shadowColor = 'rgba(78, 42, 48, 0.38)';
+      x.shadowBlur = 2.4 * scale;
+      for (let i = 0; i < creasePts.length - 1; i++) {
+        const u = (i + 0.5) / (creasePts.length - 1);
+        const fade = Math.sin(u * Math.PI); // 两端柔和淡出为 0
+        x.strokeStyle = `rgba(92, 50, 56, ${(0.34 * fade).toFixed(3)})`;
+        x.lineWidth = 1.0 + 0.5 * fade;
+        x.beginPath();
+        x.moveTo(creasePts[i].x, creasePts[i].y);
+        x.lineTo(creasePts[i + 1].x, creasePts[i + 1].y);
+        x.stroke();
+      }
+      x.restore();
+
+      // 2. 立体暗色卧蚕：先铺一层柔和提亮卧蚕枕，再在下缘用椭圆径向渐变铺暗色卧蚕阴影（零线条）
+      const pill = forwardMap(cx + dir * 2, cy + 16.5);
+      x.save();
+      x.translate(pill.x, pill.y);
+      x.rotate(dir * -0.06);
+      x.scale(1, 0.24);
+      const pGrd = x.createRadialGradient(0, 0, 1, 0, 0, 20);
+      pGrd.addColorStop(0, 'rgba(255, 242, 238, 0.26)');
+      pGrd.addColorStop(0.65, 'rgba(255, 238, 234, 0.12)');
+      pGrd.addColorStop(1, 'rgba(255, 238, 234, 0)');
+      x.fillStyle = pGrd;
+      x.beginPath();
+      x.arc(0, 0, 20, 0, Math.PI * 2);
+      x.fill();
+      x.restore();
+
+      const sh = forwardMap(cx + dir * 2.5, cy + 21.5);
+      x.save();
+      x.translate(sh.x, sh.y);
+      x.rotate(dir * -0.05);
+      x.scale(1, 0.22);
+      const sGrd = x.createRadialGradient(0, 0, 1.5, 0, 0, 23);
+      sGrd.addColorStop(0, 'rgba(88, 52, 58, 0.30)');
+      sGrd.addColorStop(0.55, 'rgba(92, 56, 62, 0.14)');
+      sGrd.addColorStop(1, 'rgba(92, 56, 62, 0)');
+      x.fillStyle = sGrd;
+      x.beginPath();
+      x.arc(0, 0, 23, 0, Math.PI * 2);
+      x.fill();
+      x.restore();
+
+      // 3. 眼尾较长：顺着真实上眼尾自然拉出渐细的深棕眼线
+      const lashPt = (t) => forwardMap(cx + dir * (10 + t * 21), cy - 17.5 + t * t * 11.5);
+      const s0 = lashPt(0.45);
+      const s1 = lashPt(0.85);
+      const s2 = lashPt(1.0);
+      const tip = { x: s2.x + dir * 10.5, y: s2.y - 2.4 };
+      x.fillStyle = 'rgba(46, 24, 32, 0.72)';
+      x.beginPath();
+      x.moveTo(s0.x, s0.y - 0.6);
+      x.quadraticCurveTo(s1.x, s1.y - 1.0, tip.x, tip.y);
+      x.quadraticCurveTo(s2.x + dir * 4.0, s2.y + 0.8, s0.x, s0.y + 0.9);
+      x.closePath();
+      x.fill();
+
+      // 4. 睫毛较长：根粗梢细的弯曲自然上睫毛 + 极细稀疏下尾睫
+      x.fillStyle = 'rgba(42, 22, 28, 0.66)';
+      for (let k = 0; k < 9; k++) {
+        const t = k / 8;
+        const p0 = lashPt(0.06 + t * 0.94);
+        const len = 5.6 + t * 6.0;
+        const ang = dir * (0.18 + t * 0.56);
+        const x1 = p0.x + Math.sin(ang) * len;
+        const y1 = p0.y - Math.cos(ang) * len * 0.84;
+        const mx = p0.x + dir * len * 0.34 * (0.5 + t * 0.5);
+        const my = p0.y - len * 0.34;
+        const rw = 0.68 - t * 0.18;
+        x.beginPath();
+        x.moveTo(p0.x - rw, p0.y);
+        x.quadraticCurveTo(mx, my, x1, y1);
+        x.quadraticCurveTo(mx + rw * 0.5, my + rw * 0.4, p0.x + rw, p0.y);
+        x.closePath();
+        x.fill();
+      }
+      x.strokeStyle = 'rgba(54, 30, 38, 0.38)';
+      for (let k = 0; k < 4; k++) {
+        const t = k / 3;
+        const p0 = forwardMap(cx + dir * (12 + t * 13), cy + 12.2 - t * 1.4);
+        const len = 2.8 + t * 1.6;
+        x.lineWidth = 0.65;
+        x.beginPath();
+        x.moveTo(p0.x, p0.y);
+        x.quadraticCurveTo(p0.x + dir * len * 0.35, p0.y + len * 0.55, p0.x + dir * len * 0.65, p0.y + len * 0.9);
+        x.stroke();
+      }
+    }
+    x.restore();
   }
 
   // 睫型：严格锚定在经 forwardMap 正向映射后的真实上睫毛外缘弧线上
@@ -910,19 +1097,27 @@ export function createDoll(canvas) {
     }
   }
 
-  function getLayerOrder() {
+  function shouldHideShoes() {
     if (st.selection.dress && st.selection.dress !== 'none') {
-      return ['shoes', 'dress', 'hair', 'accessory'];
+      return !!CATALOG.dress[st.selection.dress]?.spec?.hideShoes;
+    }
+    return !!CATALOG.bottom[st.selection.bottom]?.spec?.hideShoes;
+  }
+
+  function getLayerOrder() {
+    const hideShoes = shouldHideShoes();
+    if (st.selection.dress && st.selection.dress !== 'none') {
+      return hideShoes ? ['dress', 'hair', 'accessory'] : ['shoes', 'dress', 'hair', 'accessory'];
     }
     const topSpec = CATALOG.top[st.selection.top]?.spec || {};
     const botSpec = CATALOG.bottom[st.selection.bottom]?.spec || {};
     if (botSpec.isOverall && !topSpec.outerwear) {
-      return ['shoes', 'top', 'bottom', 'hair', 'accessory'];
+      return hideShoes ? ['top', 'bottom', 'hair', 'accessory'] : ['shoes', 'top', 'bottom', 'hair', 'accessory'];
     }
     if (botSpec.overShoes || st.selection.shoes === 'boot') {
-      return ['shoes', 'bottom', 'top', 'hair', 'accessory'];
+      return hideShoes ? ['bottom', 'top', 'hair', 'accessory'] : ['shoes', 'bottom', 'top', 'hair', 'accessory'];
     }
-    return ['bottom', 'shoes', 'top', 'hair', 'accessory'];
+    return hideShoes ? ['bottom', 'top', 'hair', 'accessory'] : ['bottom', 'shoes', 'top', 'hair', 'accessory'];
   }
 
   function getRenderItems() {
@@ -983,6 +1178,56 @@ export function createDoll(canvas) {
     return out;
   }
 
+  const hairClipCanvas = document.createElement('canvas');
+  hairClipCanvas.width = BODY_W; hairClipCanvas.height = BODY_H;
+  const hctx = hairClipCanvas.getContext('2d');
+
+  // 戴上「雪绒冬日帽」时，仅裁掉高发型穿出帽顶上方（y<155）的发髻/顶结，保留完整刘海与双马尾自然弧度
+  function clippedHairImage(im) {
+    const headAcc = (st.selection.accessories && st.selection.accessories.head) || st.selection.accessory;
+    const hId = st.selection.hair;
+    if (headAcc !== 'furhat' || !['twin', 'bun', 'pony'].includes(hId)) return im;
+    hctx.clearRect(0, 0, BODY_W, BODY_H);
+    hctx.drawImage(im, 0, 0, BODY_W, BODY_H);
+    hctx.save();
+    hctx.globalCompositeOperation = 'destination-out';
+    if (hId === 'bun') {
+      hctx.fillRect(460, 0, 235, 115);
+    } else if (hId === 'pony') {
+      hctx.fillRect(360, 0, 390, 200);
+      const grd = hctx.createLinearGradient(0, 200, 0, 235);
+      grd.addColorStop(0, 'rgba(0,0,0,1)');
+      grd.addColorStop(1, 'rgba(0,0,0,0)');
+      hctx.fillStyle = grd;
+      hctx.fillRect(360, 200, 390, 35);
+    } else if (hId === 'twin') {
+      // 仅擦除帽冠上方漏出的蝴蝶结尖角（x 438..714, y 0..155），绝不碰刘海或双马尾侧边
+      hctx.fillRect(438, 0, 276, 155);
+    }
+    hctx.restore();
+    return hairClipCanvas;
+  }
+
+  // 帽檐压发接触阴影：让冬日帽自然贴合在头发/刘海上方，消除悬浮贴图感
+  function drawFurhatShadow(x, scale = 1, ox = 0, oy = 0) {
+    const headAcc = (st.selection.accessories && st.selection.accessories.head) || st.selection.accessory;
+    if (headAcc !== 'furhat') return;
+    x.save();
+    x.translate(ox, oy);
+    x.scale(scale, scale);
+    x.translate(576, 266);
+    x.scale(1, 0.22);
+    const grd = x.createRadialGradient(0, 0, 0, 0, 0, 170);
+    grd.addColorStop(0, 'rgba(58, 34, 50, 0.16)');
+    grd.addColorStop(0.65, 'rgba(58, 34, 50, 0.08)');
+    grd.addColorStop(1, 'rgba(58, 34, 50, 0)');
+    x.fillStyle = grd;
+    x.beginPath();
+    x.arc(0, 0, 170, 0, Math.PI * 2);
+    x.fill();
+    x.restore();
+  }
+
   // ---------- 主体合成（底板形变 + 妆容着色 + 表情细节 + 睫型 + 智能叠放） ----------
   function composeBody() {
     const body = st.images.get('body');
@@ -993,6 +1238,7 @@ export function createDoll(canvas) {
     if (tintWasDirty) st.tintWarp = null;
     bctx.clearRect(0, 0, BODY_W, BODY_H);
     bctx.drawImage(body, 0, 0, BODY_W, BODY_H);
+    if (shouldHideShoes()) bctx.clearRect(400, 1945, 352, BODY_H - 1945);
     if (st.bodyWarp && st.warpBox) bctx.putImageData(st.bodyWarp, st.warpBox.x, st.warpBox.y);
     // 妆容与睫毛画在素体之上、刘海与眼镜之下，避免遮挡或染脏刘海/镜框
     if (st.tint) {
@@ -1002,12 +1248,16 @@ export function createDoll(canvas) {
       bctx.drawImage(st.tintWarp || st.tint, 0, 0);
       bctx.restore();
     }
+    drawRealisticEyes(bctx);
+    drawEyeStyleFX(bctx);
     drawExpressionFX(bctx);
     drawLash(bctx);
     for (const [slot, id] of getRenderItems()) {
-      const im = st.images.get(`${slot}:${id}`);
-      if (!im) continue;
-      const wIm = getWarpedLayer(slot, id, im, 1, BODY_H);
+      if (slot === 'accessory' && id === 'furhat') drawFurhatShadow(bctx);
+      const rawIm = st.images.get(`${slot}:${id}`);
+      if (!rawIm) continue;
+      const im = slot === 'hair' ? clippedHairImage(rawIm) : rawIm;
+      const wIm = getWarpedLayer(slot, id, im, 1, 0, 0, BODY_W, BODY_H);
       bctx.drawImage(wIm || im, 0, 0, BODY_W, BODY_H);
     }
     st.dirty = false;
@@ -1015,35 +1265,39 @@ export function createDoll(canvas) {
   }
 
   // ---------- 2x 高清面部特写合成 ----------
-  function composeFaceHD(srcH) {
+  function composeFaceHD(srcX, srcY, srcW, srcH) {
     const body = st.images.get('body');
-    const fw = ZOOM.w * 2, fh = Math.round(srcH * 2);
+    const fw = Math.round(srcW * 2), fh = Math.round(srcH * 2);
     if (faceCanvas.width !== fw || faceCanvas.height !== fh) {
       faceCanvas.width = fw; faceCanvas.height = fh;
     }
     fctx.clearRect(0, 0, fw, fh);
     fctx.imageSmoothingEnabled = true;
     fctx.imageSmoothingQuality = 'high';
-    fctx.drawImage(body, ZOOM.x * 2, ZOOM.y * 2, ZOOM.w * 2, srcH * 2, 0, 0, fw, fh);
+    fctx.drawImage(body, srcX * 2, srcY * 2, srcW * 2, srcH * 2, 0, 0, fw, fh);
     if (st.ops && st.warpBox && st.bodyPixHD) {
       if (!st.bodyWarpHD) st.bodyWarpHD = warpBox(st.bodyPixHD, st.warpBox, 2, HD_BOX.x, HD_BOX.y);
-      fctx.putImageData(st.bodyWarpHD, (st.warpBox.x - ZOOM.x) * 2, (st.warpBox.y - ZOOM.y) * 2);
+      fctx.putImageData(st.bodyWarpHD, (st.warpBox.x - srcX) * 2, (st.warpBox.y - srcY) * 2);
     }
     if (st.tint) {
       if (st.ops && !st.tintWarp) refreshTintWarp();
       fctx.save();
       fctx.globalCompositeOperation = 'color';
-      fctx.drawImage(st.tintWarp || st.tint, ZOOM.x, ZOOM.y, ZOOM.w, srcH, 0, 0, fw, fh);
+      fctx.drawImage(st.tintWarp || st.tint, srcX, srcY, srcW, srcH, 0, 0, fw, fh);
       fctx.restore();
     }
-    drawExpressionFX(fctx, 2, -ZOOM.x * 2, -ZOOM.y * 2);
-    drawLash(fctx, 2, -ZOOM.x * 2, -ZOOM.y * 2);
+    drawRealisticEyes(fctx, 2, -srcX * 2, -srcY * 2);
+    drawEyeStyleFX(fctx, 2, -srcX * 2, -srcY * 2);
+    drawExpressionFX(fctx, 2, -srcX * 2, -srcY * 2);
+    drawLash(fctx, 2, -srcX * 2, -srcY * 2);
     for (const [slot, id] of getRenderItems()) {
-      const im = st.images.get(`${slot}:${id}`);
-      if (!im) continue;
-      const wIm = getWarpedLayer(slot, id, im, 2, srcH);
+      if (slot === 'accessory' && id === 'furhat') drawFurhatShadow(fctx, 2, -srcX * 2, -srcY * 2);
+      const rawIm = st.images.get(`${slot}:${id}`);
+      if (!rawIm) continue;
+      const im = slot === 'hair' ? clippedHairImage(rawIm) : rawIm;
+      const wIm = getWarpedLayer(slot, id, im, 2, srcX, srcY, srcW, srcH);
       if (wIm) fctx.drawImage(wIm, 0, 0);
-      else fctx.drawImage(im, ZOOM.x, ZOOM.y, ZOOM.w, srcH, 0, 0, fw, fh);
+      else fctx.drawImage(im, srcX, srcY, srcW, srcH, 0, 0, fw, fh);
     }
   }
 
@@ -1064,15 +1318,16 @@ export function createDoll(canvas) {
     if (view === 'face') {
       const z = ZOOM;
       const scale = Math.min(w / z.w, h / z.h);
-      const dw = z.w * scale;
-      // 向下延伸裁剪区以贴合画布底部，避免特写模式下胸口悬空截断
-      const srcH = Math.min(BODY_H - z.y, Math.max(z.h, h / scale));
-      const dh = srcH * scale;
+      const srcY = Math.max(0, z.y - 46);
+      const srcW = Math.min(BODY_W, Math.max(z.w, w / scale));
+      const srcX = Math.max(0, Math.min(BODY_W - srcW, z.x + z.w / 2 - srcW / 2));
+      const srcH = Math.min(BODY_H - srcY, Math.max(z.h + 46, h / scale));
+      const dw = srcW * scale, dh = srcH * scale;
       if (st.bodyPixHD) {
-        composeFaceHD(srcH);
+        composeFaceHD(srcX, srcY, srcW, srcH);
         x.drawImage(faceCanvas, 0, 0, faceCanvas.width, faceCanvas.height, (w - dw) / 2, Math.max(0, (h - dh) / 2), dw, dh);
       } else {
-        x.drawImage(bodyCanvas, z.x, z.y, z.w, srcH, (w - dw) / 2, Math.max(0, (h - dh) / 2), dw, dh);
+        x.drawImage(bodyCanvas, srcX, srcY, srcW, srcH, (w - dw) / 2, Math.max(0, (h - dh) / 2), dw, dh);
       }
     } else {
       const scale = Math.min(w / BODY_W, h / BODY_H);
