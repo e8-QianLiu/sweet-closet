@@ -11,7 +11,7 @@ const MASK_LIPS = './assets/doll/makeup/mask_lips.webp';
 const FACE_JSON = './assets/doll/makeup/face.json';
 const LAYER_DIR = './assets/doll/layers/';
 const BG_DIR = './assets/doll/bg/';          // 实景背景图（bg_<id>.webp）
-const BG_SCENES = ['heart', 'star', 'garden', 'candy', 'sea', 'rainbow', 'castle', 'moon'];
+const BG_SCENES = Object.keys(CATALOG.bg);
 
 // 叠放顺序：先下装再上装，发型压住肩部，配饰在最上层（dress 与 top/bottom 互斥）
 export const LAYER_ORDER = ['bottom', 'shoes', 'top', 'dress', 'hair', 'accessory'];

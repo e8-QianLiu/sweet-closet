@@ -153,8 +153,12 @@ const BG = {
   candy:   { label: '糖果乐园',   tags: ['cute', 'dreamy', 'sweet'],   colorKey: 'pink',   collection: 'candy',  sky: ['#fff0d4', '#ffd6ea'], floor: '#ffe9f2', accent: '#ffd166' },
   sea:     { label: '海风栈桥',   tags: ['fresh', 'sporty', 'cute'],   colorKey: 'blue',   collection: 'sea',    sky: ['#d9f1fb', '#a9d9f0'], floor: '#cdeaf7', accent: '#ffd166' },
   rainbow: { label: '彩虹露台',   tags: ['cute', 'fresh', 'sweet'],    colorKey: 'amber',  collection: 'candy',  sky: ['#f6ecff', '#ffe3f0'], floor: '#efe4ff', accent: '#9be3b0' },
-  castle:  { label: '云端城堡',   tags: ['elegant', 'glam', 'dreamy'], colorKey: 'purple', collection: 'gala',   sky: ['#efe8ff', '#cdbcf3'], floor: '#e5dcfb', accent: '#e8bd63' },
-  moon:    { label: '月下庭院',   tags: ['elegant', 'sweet', 'calm'],  colorKey: 'purple', collection: 'tea',    sky: ['#4c4675', '#9c8fd0'], floor: '#3b3660', accent: '#fff3c4' },
+  castle:   { label: '云端城堡',   tags: ['elegant', 'glam', 'dreamy'], colorKey: 'purple', collection: 'gala',   sky: ['#efe8ff', '#cdbcf3'], floor: '#e5dcfb', accent: '#e8bd63' },
+  moon:     { label: '月下庭院',   tags: ['elegant', 'sweet', 'calm'],  colorKey: 'purple', collection: 'tea',    sky: ['#4c4675', '#9c8fd0'], floor: '#3b3660', accent: '#fff3c4' },
+  snow:     { label: '冬日初雪街', tags: ['cozy', 'dreamy', 'sweet'],   colorKey: 'white',  collection: 'gala',   sky: ['#cfe4f8', '#e7effa'], floor: '#eef5fc', accent: '#ffffff', seasons: ['winter'] },
+  maple:    { label: '秋日枫林道', tags: ['preppy', 'cozy', 'elegant'], colorKey: 'amber',  collection: 'campus', sky: ['#fce3c0', '#f7be86'], floor: '#f4dcc0', accent: '#e06d44', seasons: ['autumn'] },
+  sakura:   { label: '春樱水榭庭', tags: ['elegant', 'sweet', 'fresh'], colorKey: 'pink',   collection: 'tea',    sky: ['#ffe8f2', '#ffd6e6'], floor: '#f7ecec', accent: '#ff9ec4', seasons: ['spring'] },
+  highland: { label: '雪山彩幡谷', tags: ['glam', 'elegant', 'fresh'],  colorKey: 'blue',   collection: 'gala',   sky: ['#a8d6f6', '#e4eef8'], floor: '#e8e2d8', accent: '#e8bd63', seasons: ['spring', 'autumn', 'winter'] },
 };
 
 const toItem = (kind) => (map) => Object.fromEntries(

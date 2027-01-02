@@ -13,7 +13,7 @@ export const STYLE_SETS = [
       { slot: 'accessory', id: 'earmuff' },
       { slot: 'accessory', id: 'knit_scarf' },
     ],
-    hair: 'bun', bg: 'castle',
+    hair: 'bun', bg: 'snow',
   },
   {
     id: 'autumn_preppy', name: '复古学院套', season: 'autumn', desc: '燕麦毛呢配格纹围巾，像秋日书店走出的知性学姐。',
@@ -24,7 +24,7 @@ export const STYLE_SETS = [
       { slot: 'accessory', id: 'plaid_scarf' },
       { slot: 'accessory', id: 'chainbag' },
     ],
-    hair: 'bob', bg: 'garden',
+    hair: 'bob', bg: 'maple',
   },
   {
     id: 'strawberry_tea', name: '草莓茶会套', season: 'spring', desc: '甜粉奶油洛丽塔与蝴蝶结流苏，满溢草莓奶油香气。',
@@ -76,7 +76,7 @@ export const STYLE_SETS = [
       { slot: 'accessory', id: 'choker' },
       { slot: 'accessory', id: 'velvetbag' },
     ],
-    hair: 'bun', bg: 'star',
+    hair: 'bun', bg: 'snow',
   },
   {
     id: 'starry_dream', name: '星穹流光套', season: 'winter', desc: '酒红高领配星空渐变百褶纱裙，把整个银河穿在身上。',
